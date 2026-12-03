@@ -284,12 +284,72 @@ table.dt input[type=checkbox]{width:18px;height:18px;}
       </div>
     </section>
 
-    <!-- Rapor Dashboard (içerik sonra doldurulacak) -->
+    <!-- Rapor Dashboard — OTTER raporları (Supabase portal_reports), YALNIZ GÖRÜNTÜLEME -->
     <section id="secReport" class="hide">
-      <div class="card" style="text-align:center;padding:36px 16px;">
-        <div style="font-size:40px;margin-bottom:10px;">📊</div>
-        <b data-i18n="report_title">Rapor Dashboard</b>
-        <div class="muted" data-i18n="report_wip" style="margin-top:8px;">Bu modül yapım aşamasında. İçerik yakında eklenecek.</div>
+      <style>
+        #secReport .rp-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;}
+        #secReport .rp-bar input{flex:1;min-width:140px;background:#1d2130;border:1.5px solid #252b38;border-radius:9px;color:#f0ede8;font-size:13px;padding:9px 11px;font-family:inherit;}
+        #secReport .rp-btn{border:1px solid #252b38;border-radius:9px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;background:#1e2330;color:#c8c4bc;font-family:inherit;}
+        #secReport .rp-info{font-size:12.5px;color:#7a8099;margin-bottom:10px;}
+        #secReport .rp-row{display:flex;align-items:center;gap:12px;padding:13px 14px;background:#161a22;border:1px solid #252b38;border-radius:12px;margin-bottom:8px;cursor:pointer;}
+        #secReport .rp-row:active{border-color:#00B9C6;}
+        #secReport .rp-row .ic{font-size:22px;flex:0 0 auto;}
+        #secReport .rp-row .nm{font-weight:600;font-size:14px;word-break:break-word;}
+        #secReport .rp-row .sb{font-size:12px;color:#7a8099;margin-top:2px;}
+        #secReport .rp-hero{background:linear-gradient(135deg,#06838c,#00B9C6);color:#fff;padding:14px 16px;border-radius:14px;margin-bottom:12px;}
+        #secReport .rp-hero .nm{font-size:17px;font-weight:700;line-height:1.25;word-break:break-word;}
+        #secReport .rp-hero .chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;}
+        #secReport .rp-hero .ch{background:rgba(255,255,255,.18);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;}
+        #secReport .rp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+        #secReport .rp-card{background:#161a22;border:1px solid #252b38;border-radius:12px;padding:12px 14px;min-width:0;}
+        #secReport .rp-card.full{grid-column:1/-1;}
+        #secReport .rp-card h4{margin:0 0 4px;font-size:13.5px;font-weight:600;color:#f0ede8;word-break:break-word;}
+        #secReport .rp-desc{font-size:12px;color:#7a8099;margin-bottom:6px;}
+        #secReport .rp-meta{font-size:11.5px;color:#7a8099;margin-bottom:10px;}
+        #secReport .rp-kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;}
+        #secReport .rp-kpi{background:#161a22;border:1px solid #252b38;border-radius:12px;padding:12px 14px;text-align:center;}
+        #secReport .rp-kpi .k{font-size:11.5px;color:#7a8099;font-weight:600;text-transform:uppercase;letter-spacing:.3px;}
+        #secReport .rp-kpi .v{font-size:26px;font-weight:700;color:#4fd3dd;margin-top:4px;}
+        #secReport .rp-hb{display:grid;grid-template-columns:minmax(70px,38%) 1fr auto;gap:6px 8px;align-items:center;font-size:12.5px;}
+        #secReport .rp-hb .l{color:#c8c4bc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+        #secReport .rp-hb .t{background:#1e2330;border-radius:5px;height:14px;overflow:hidden;display:flex;}
+        #secReport .rp-hb .t i{display:block;height:100%;}
+        #secReport .rp-hb .n{font-weight:600;color:#f0ede8;text-align:right;white-space:nowrap;}
+        #secReport .rp-pie{display:flex;gap:14px;align-items:center;flex-wrap:wrap;}
+        #secReport .rp-pie .disc{width:150px;height:150px;border-radius:50%;flex:0 0 auto;position:relative;}
+        #secReport .rp-pie .disc.hole::after{content:'';position:absolute;inset:28%;border-radius:50%;background:#161a22;}
+        #secReport .rp-leg{flex:1;min-width:150px;font-size:12.5px;}
+        #secReport .rp-leg div{display:flex;align-items:center;gap:7px;padding:3px 0;}
+        #secReport .rp-leg .dot{width:10px;height:10px;border-radius:3px;flex:0 0 auto;}
+        #secReport .rp-leg .nm{flex:1;color:#c8c4bc;word-break:break-word;}
+        #secReport .rp-leg b{color:#f0ede8;white-space:nowrap;}
+        #secReport .rp-legrow{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:#c8c4bc;margin-bottom:8px;}
+        #secReport .rp-legrow span{display:inline-flex;align-items:center;gap:5px;}
+        #secReport .rp-legrow i{width:9px;height:9px;border-radius:2px;display:inline-block;}
+        #secReport .rp-svg{width:100%;height:auto;display:block;}
+        #secReport .rp-tw{overflow-x:auto;}
+        #secReport table.rpt{width:100%;border-collapse:collapse;font-size:12.5px;}
+        #secReport table.rpt th,#secReport table.rpt td{text-align:left;padding:6px 8px;border-bottom:1px solid #252b38;white-space:nowrap;}
+        #secReport table.rpt th{font-size:11px;text-transform:uppercase;color:#7a8099;font-weight:600;}
+        #secReport table.rpt td.num{text-align:right;}
+        #secReport table.rpt tr.ft td{font-weight:700;color:#f0ede8;border-top:1px solid #3a4152;}
+        #secReport .rp-wc{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;line-height:1.3;}
+        #secReport .rp-none{font-size:12.5px;color:#7a8099;padding:8px 0;}
+        #secReport .rp-ro{font-size:11.5px;color:#7a8099;text-align:center;margin-top:12px;}
+        @media(max-width:640px){#secReport .rp-grid{grid-template-columns:minmax(0,1fr);}}
+      </style>
+      <div id="rpListView">
+        <div class="rp-bar">
+          <input id="rpSearch" type="text" data-i18n-ph="rp_search_ph" placeholder="Rapor ara…" oninput="rpRenderList()"/>
+          <button class="rp-btn" onclick="rpRefresh()" data-i18n="refresh">⟳ Güncelle</button>
+        </div>
+        <div class="rp-info" id="rpInfo" data-i18n="loading">Yükleniyor…</div>
+        <div id="rpList"></div>
+      </div>
+      <div id="rpDetailView" class="hide">
+        <div style="margin-bottom:10px;"><button class="rp-btn" onclick="history.back()" data-i18n="rp_back">← Raporlar</button></div>
+        <div id="rpDetail"></div>
+        <div class="rp-ro" data-i18n="rp_readonly">Yalnız görüntüleme — raporlar OTTER’da düzenlenir.</div>
       </div>
     </section>
 
@@ -517,7 +577,9 @@ var I18N = {
     vk_search_ph:'Kuyu adı / ID ara…', vk_wells_count:'kuyu (güncel)', vk_wells:'kuyu', vk_no_wells:'Kuyu yok.',
     vk_cached:'(önbellek)', vk_current:'(güncel)', vk_no_data:'Veri yok — çevrimiçiyken "⟳ Güncelle".', vk_match:'eşleşme', vk_no_match:'Eşleşen kuyu yok: ', vk_unnamed:'(İsimsiz)',
     st_working:'Çalışıyor', st_broken:'Çalışmıyor', st_uninspected:'Denetlenmedi',
-    report_title:'Rapor Dashboard', report_wip:'Bu modül yapım aşamasında. İçerik yakında eklenecek.',
+    report_title:'Rapor Dashboard', rp_search_ph:'Rapor ara…', rp_back:'← Raporlar', rp_readonly:'Yalnız görüntüleme — raporlar OTTER’da düzenlenir.',
+    rp_reports:'rapor', rp_charts:'grafik', rp_total:'Toplam yanıt', rp_updated:'Güncelleme', rp_no_data:'Henüz rapor yok — çevrimiçiyken "⟳ Güncelle".',
+    rp_no_match:'Eşleşen rapor yok.', rp_no_chart:'Bu raporda gösterilecek grafik yok.', rp_empty:'Bu grafik için veri yok.', rp_sum:'Toplam', rp_value:'Değer', rp_responses:'Yanıt', rp_not_found:'Rapor bulunamadı.',
     new_response:'+ Yeni Yanıt', f_pending:'Onay Bekliyor', f_approved:'Onaylandı', f_revision:'Revize', f_deleted:'Silindi',
     new_feas:'+ Yeni Fizibilite', back_to_list:'← Listeye dön', feas_new:'Yeni Fizibilite',
     fz_coord:'Koordinat', fz_live:'(canlı)', fz_auto_coord:'(koordinattan otomatik)', fz_city:'İl / Vilayet', fz_online_auto:'(çevrimiçiyken otomatik)',
@@ -579,7 +641,9 @@ var I18N = {
     vk_search_ph:'Search well name / ID…', vk_wells_count:'wells (current)', vk_wells:'wells', vk_no_wells:'No wells.',
     vk_cached:'(cached)', vk_current:'(current)', vk_no_data:'No data — press "⟳ Refresh" while online.', vk_match:'matches', vk_no_match:'No matching well: ', vk_unnamed:'(Unnamed)',
     st_working:'Working', st_broken:'Not working', st_uninspected:'Not inspected',
-    report_title:'Report Dashboard', report_wip:'This module is under construction. Content coming soon.',
+    report_title:'Report Dashboard', rp_search_ph:'Search reports…', rp_back:'← Reports', rp_readonly:'View only — reports are edited in OTTER.',
+    rp_reports:'reports', rp_charts:'charts', rp_total:'Total responses', rp_updated:'Updated', rp_no_data:'No reports yet — tap "⟳ Refresh" while online.',
+    rp_no_match:'No matching report.', rp_no_chart:'This report has no charts to show.', rp_empty:'No data for this chart.', rp_sum:'Total', rp_value:'Value', rp_responses:'Responses', rp_not_found:'Report not found.',
     new_response:'+ New Response', f_pending:'Pending Approval', f_approved:'Approved', f_revision:'Revision', f_deleted:'Deleted',
     new_feas:'+ New Feasibility', back_to_list:'← Back to list', feas_new:'New Feasibility',
     fz_coord:'Coordinate', fz_live:'(live)', fz_auto_coord:'(auto from coordinates)', fz_city:'Province', fz_online_auto:'(auto when online)',
@@ -641,7 +705,9 @@ var I18N = {
     vk_search_ph:'Rechercher nom / ID du puits…', vk_wells_count:'puits (à jour)', vk_wells:'puits', vk_no_wells:'Aucun puits.',
     vk_cached:'(cache)', vk_current:'(à jour)', vk_no_data:'Aucune donnée — appuyez sur « ⟳ Actualiser » en ligne.', vk_match:'correspondance(s)', vk_no_match:'Aucun puits correspondant : ', vk_unnamed:'(Sans nom)',
     st_working:'Fonctionne', st_broken:'Hors service', st_uninspected:'Non inspecté',
-    report_title:'Tableau de bord', report_wip:'Ce module est en construction. Contenu bientôt disponible.',
+    report_title:'Tableau de bord', rp_search_ph:'Rechercher un rapport…', rp_back:'← Rapports', rp_readonly:'Consultation seule — les rapports sont modifiés dans OTTER.',
+    rp_reports:'rapports', rp_charts:'graphiques', rp_total:'Total des réponses', rp_updated:'Mise à jour', rp_no_data:'Aucun rapport — appuyez sur "⟳ Actualiser" en ligne.',
+    rp_no_match:'Aucun rapport correspondant.', rp_no_chart:'Ce rapport n’a aucun graphique.', rp_empty:'Aucune donnée pour ce graphique.', rp_sum:'Total', rp_value:'Valeur', rp_responses:'Réponses', rp_not_found:'Rapport introuvable.',
     new_response:'+ Nouvelle réponse', f_pending:'En attente d\'approbation', f_approved:'Approuvé', f_revision:'Révision', f_deleted:'Supprimé',
     new_feas:'+ Nouvelle faisabilité', back_to_list:'← Retour à la liste', feas_new:'Nouvelle faisabilité',
     fz_coord:'Coordonnée', fz_live:'(en direct)', fz_auto_coord:'(auto depuis les coordonnées)', fz_city:'Province', fz_online_auto:'(auto en ligne)',
@@ -1042,6 +1108,7 @@ function showTab(t){
   document.getElementById('secAcct').classList.toggle('hide',t!=='acct');
   if(t==='map') initMapTab();
   if(t==='vakif') initVakifTab();
+  if(t==='report') initReportTab();
   if(t==='acct') renderAccount();
   document.getElementById('respForm').classList.add('hide');
   document.getElementById('revForm').classList.add('hide');
@@ -1638,6 +1705,191 @@ async function showWellImage(encId){
   }).join('');
 }
 function closeWellImage(){ document.getElementById('imgOverlay').style.display='none'; }
+
+// ══════════════════════════════════════════════════════════════
+//  Rapor Dashboard — OTTER raporları (Supabase portal_reports). YALNIZ GÖRÜNTÜLEME:
+//  veri OTTER'da hesaplanıp gönderilir; burada düzenleme/filtre/ayar yoktur ve RLS
+//  yazmaya izin vermez. Grafikler ek kütüphanesiz (HTML/SVG) çizilir → çevrimdışı çalışır.
+// ══════════════════════════════════════════════════════════════
+var RP=null, RP_TS=0, _rpInited=false;
+var RP_PALETTE=['#5ec4b5','#7e9ee8','#e0a06b','#e05c6b','#a78bfa','#34d399','#f59e0b','#60a5fa','#f472b6','#94a3b8'];
+function rpCol(i){ return RP_PALETTE[i%RP_PALETTE.length]; }
+function rpN(v){ var n=Number(v); return isFinite(n)?n.toLocaleString(LANG==='tr'?'tr-TR':LANG):esc(String(v==null?'':v)); }
+function rpDate(s){ try{ var d=new Date(s); return isNaN(d)?'':d.toLocaleString(LANG==='tr'?'tr-TR':LANG,{dateStyle:'short',timeStyle:'short'}); }catch(e){ return ''; } }
+async function initReportTab(){
+  rpView('list');
+  if(_rpInited){ rpRenderList(); return; } _rpInited=true;
+  rpAfterLoad(await loadReports(false));
+}
+async function rpRefresh(){ document.getElementById('rpInfo').textContent=t('loading'); rpAfterLoad(await loadReports(true)); }
+async function loadReports(forceOnline){
+  var c=await idbGet('portal_reports');
+  if(!forceOnline && c && c.reports){ RP=c.reports; RP_TS=c.ts||0; return {from:'cache'}; }
+  if(!navigator.onLine){ if(c&&c.reports){ RP=c.reports; RP_TS=c.ts||0; return {from:'cache'}; } return {from:'none'}; }
+  var r=await sb.from('portal_reports').select('*').order('sort_order',{ascending:true}).limit(500);
+  if(!r.error){ RP=r.data||[]; RP_TS=Date.now(); await idbSet('portal_reports',{reports:RP,ts:RP_TS}); return {from:'online'}; }
+  if(c&&c.reports){ RP=c.reports; RP_TS=c.ts||0; return {from:'cache'}; }
+  return {from:'none'};
+}
+function rpAfterLoad(res){
+  var el=document.getElementById('rpInfo');
+  if(!RP || !RP.length){ el.textContent=t('rp_no_data'); document.getElementById('rpList').innerHTML=''; return; }
+  el.textContent=RP.length+' '+t('rp_reports')+' '+(res&&res.from==='cache'?t('vk_cached'):t('vk_current'));
+  rpRenderList();
+}
+function rpView(v){
+  document.getElementById('rpListView').classList.toggle('hide',v!=='list');
+  document.getElementById('rpDetailView').classList.toggle('hide',v!=='detail');
+}
+function rpRenderList(){
+  var box=document.getElementById('rpList'); if(!RP) return;
+  var q=(document.getElementById('rpSearch').value||'').toLocaleLowerCase('tr-TR').trim();
+  var html='';
+  RP.forEach(function(r,i){
+    if(q && String(r.title||'').toLocaleLowerCase('tr-TR').indexOf(q)<0) return;
+    html+='<div class="rp-row" onclick="rpNavOpen('+i+')"><span class="ic">📊</span><div style="min-width:0;">'
+      +'<div class="nm">'+esc(r.title||'Rapor')+'</div>'
+      +'<div class="sb">'+(r.chart_count||0)+' '+t('rp_charts')+' · '+t('rp_updated')+': '+esc(rpDate(r.updated_at))+'</div></div></div>';
+  });
+  box.innerHTML=html||'<div class="rp-none">'+t('rp_no_match')+'</div>';
+}
+function rpNavOpen(i){ navTo(function(){ rpOpen(i); }); }
+function rpOpen(i){
+  showTab('report'); var r=(RP||[])[i];
+  var box=document.getElementById('rpDetail');
+  if(!r){ box.innerHTML='<div class="rp-none">'+t('rp_not_found')+'</div>'; rpView('detail'); return; }
+  var html='<div class="rp-hero"><div class="nm">'+esc(r.title||'Rapor')+'</div><div class="chips">'
+    +'<span class="ch">'+t('rp_total')+': '+rpN(r.total_responses||0)+'</span>'
+    +'<span class="ch">'+t('rp_updated')+': '+esc(rpDate(r.updated_at))+'</span></div></div>';
+  html+='<div class="rp-grid">'+rpChartsHTML(r.charts||[])+'</div>';
+  box.innerHTML=html; rpView('detail'); window.scrollTo(0,0);
+}
+function rpChartsHTML(charts){
+  if(!charts.length) return '<div class="rp-none" style="grid-column:1/-1;">'+t('rp_no_chart')+'</div>';
+  var html='', p=0;
+  while(p<charts.length){
+    if(charts[p].chart_type==='kpi'){                 // ardışık KPI'lar tek satırda kutucuk
+      html+='<div class="rp-kpis">';
+      while(p<charts.length && charts[p].chart_type==='kpi'){
+        var k=charts[p]; html+='<div class="rp-kpi"><div class="k">'+esc(k.field_label||'')+'</div><div class="v">'+rpN((k.data||{}).kpi||0)+'</div></div>'; p++;
+      }
+      html+='</div>'; continue;
+    }
+    var c=charts[p], full=(c.size==='full'||c.chart_type==='table'||(c.data&&c.data.grouped));
+    html+='<div class="rp-card'+(full?' full':'')+'"><h4>'+esc(c.field_label||'')+'</h4>'
+      +(c.description?'<div class="rp-desc">'+esc(c.description)+'</div>':'')
+      +rpChartBody(c)+'</div>';
+    p++;
+  }
+  return html;
+}
+function rpChartBody(c){
+  var d=c.data||{}, ct=c.chart_type;
+  if(ct==='table') return rpTable(c,d);
+  if(d.grouped) return rpGrouped(c,d.grouped);
+  if(ct==='wordcloud') return rpWords(d.words||[]);
+  if(ct==='timeline') return rpTimeline(d.timeline||[]);
+  var counts=d.counts||{}, keys=(d.order&&d.order.length)?d.order.slice():Object.keys(counts);
+  if(!(d.order&&d.order.length)) keys.sort(function(a,b){ return (counts[b]||0)-(counts[a]||0); });
+  if(!keys.length) return '<div class="rp-none">'+t('rp_empty')+'</div>';
+  var vals=keys.map(function(k){ return Number(counts[k])||0; });
+  var sum=vals.reduce(function(a,b){ return a+b; },0);
+  var meta='<div class="rp-meta">'+t('rp_responses')+': <b>'+rpN(sum)+'</b> · '+keys.length+'</div>';
+  if(ct==='pie'||ct==='doughnut') return meta+rpPie(keys,vals,sum,ct==='doughnut');
+  if(ct==='line') return meta+rpLine([{name:'',data:vals}],keys);
+  return meta+rpBars(keys,vals,sum,!!c.show_percent);
+}
+function rpBars(keys,vals,sum,pct){
+  var mx=Math.max.apply(null,vals.concat([1])), html='<div class="rp-hb">';
+  keys.forEach(function(k,i){
+    var w=Math.max(0,Math.round(vals[i]/mx*100));
+    html+='<span class="l" title="'+esc(String(k))+'">'+esc(String(k))+'</span>'
+      +'<span class="t"><i style="width:'+w+'%;background:'+rpCol(i)+'"></i></span>'
+      +'<span class="n">'+rpN(vals[i])+(pct&&sum?' <small style="color:#7a8099">%'+(Math.round(vals[i]/sum*1000)/10)+'</small>':'')+'</span>';
+  });
+  return html+'</div>';
+}
+function rpPie(keys,vals,sum,hole){
+  var acc=0, stops=[], leg='';
+  keys.forEach(function(k,i){
+    var a=sum?acc/sum*360:0; acc+=vals[i]; var b=sum?acc/sum*360:0;
+    stops.push(rpCol(i)+' '+a.toFixed(2)+'deg '+b.toFixed(2)+'deg');
+    leg+='<div><span class="dot" style="background:'+rpCol(i)+'"></span><span class="nm">'+esc(String(k))+'</span><b>'+rpN(vals[i])
+      +' <small style="color:#7a8099">%'+(sum?Math.round(vals[i]/sum*1000)/10:0)+'</small></b></div>';
+  });
+  return '<div class="rp-pie"><div class="disc'+(hole?' hole':'')+'" style="background:conic-gradient('+(stops.join(',')||'#252b38 0deg 360deg')+')"></div>'
+    +'<div class="rp-leg">'+leg+'</div></div>';
+}
+function rpLine(series,cats){
+  var W=600,H=220,L=40,R=10,T=10,B=46, n=cats.length, all=[];
+  series.forEach(function(s){ all=all.concat(s.data.map(function(v){ return Number(v)||0; })); });
+  var mx=Math.max.apply(null,all.concat([1])), step=n>1?(W-L-R)/(n-1):0;
+  function X(i){ return L+(n>1?i*step:(W-L-R)/2); } function Y(v){ return T+(H-T-B)*(1-(Number(v)||0)/mx); }
+  var g='<line x1="'+L+'" y1="'+Y(0)+'" x2="'+(W-R)+'" y2="'+Y(0)+'" stroke="#3a4152"/>'
+    +'<text x="'+(L-6)+'" y="'+(Y(mx)+4)+'" fill="#7a8099" font-size="11" text-anchor="end">'+rpN(mx)+'</text>'
+    +'<text x="'+(L-6)+'" y="'+(Y(0)+4)+'" fill="#7a8099" font-size="11" text-anchor="end">0</text>';
+  var every=Math.max(1,Math.ceil(n/10));
+  cats.forEach(function(c,i){ if(i%every) return; var s=String(c); if(s.length>12) s=s.slice(0,11)+'…';
+    g+='<text x="'+X(i)+'" y="'+(H-B+16)+'" fill="#7a8099" font-size="10.5" text-anchor="end" transform="rotate(-35 '+X(i)+' '+(H-B+16)+')">'+esc(s)+'</text>'; });
+  series.forEach(function(s,si){
+    var pts=s.data.map(function(v,i){ return X(i).toFixed(1)+','+Y(v).toFixed(1); }).join(' ');
+    g+='<polyline fill="none" stroke="'+rpCol(si)+'" stroke-width="2.2" points="'+pts+'"/>';
+    s.data.forEach(function(v,i){ g+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="3" fill="'+rpCol(si)+'"><title>'+esc(String(cats[i]))+': '+rpN(v)+'</title></circle>'; });
+  });
+  return '<svg class="rp-svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">'+g+'</svg>';
+}
+function rpLegend(series){
+  return '<div class="rp-legrow">'+series.map(function(s,i){ return '<span><i style="background:'+rpCol(i)+'"></i>'+esc(String(s.name))+'</span>'; }).join('')+'</div>';
+}
+function rpGrouped(c,g){
+  var cats=g.categories||[], sers=g.series||[];
+  if(!cats.length) return '<div class="rp-none">'+t('rp_empty')+'</div>';
+  var meta='<div class="rp-meta">'+t('rp_responses')+': <b>'+rpN(g.total||0)+'</b> · '+cats.length+' · '+sers.length+'</div>';
+  if(cats.length===1){                                 // tek kategori → her seri ayrı çubuk (okunaklı)
+    var sv=sers.map(function(s){ return Number(s.data[0])||0; }), ss=sv.reduce(function(a,b){ return a+b; },0);
+    return meta+rpBars(sers.map(function(s){ return s.name; }),sv,ss,!!c.show_percent);
+  }
+  if(c.chart_type==='line') return meta+rpLegend(sers)+rpLine(sers,cats);
+  var tots=cats.map(function(_,ci){ return (g.cat_totals&&g.cat_totals[ci]!=null)?Number(g.cat_totals[ci]):sers.reduce(function(a,s){ return a+(Number(s.data[ci])||0); },0); });
+  var mx=Math.max.apply(null,tots.concat([1])), html='<div class="rp-hb">';
+  cats.forEach(function(cat,ci){                       // kategori başına yığılmış çubuk (seri renkleri)
+    var seg=''; sers.forEach(function(s,si){ var v=Number(s.data[ci])||0; if(!v) return;
+      seg+='<i style="width:'+(v/mx*100).toFixed(2)+'%;background:'+rpCol(si)+'" title="'+esc(String(s.name))+': '+v+'"></i>'; });
+    html+='<span class="l" title="'+esc(String(cat))+'">'+esc(String(cat))+'</span><span class="t">'+seg+'</span><span class="n">'+rpN(tots[ci])+'</span>';
+  });
+  return meta+rpLegend(sers)+html+'</div>'+rpTable(c,{grouped:g});
+}
+function rpTable(c,d){
+  var g=d.grouped, h='<div class="rp-tw"><table class="rpt">';
+  if(g){
+    var sers=g.series||[], cats=g.categories||[], gt=0;
+    h+='<thead><tr><th>'+esc(c.field_label||'')+'</th>'+sers.map(function(s){ return '<th>'+esc(String(s.name))+'</th>'; }).join('')+'<th>'+t('rp_sum')+'</th></tr></thead><tbody>';
+    cats.forEach(function(cat,ci){
+      h+='<tr><td>'+esc(String(cat))+'</td>'+sers.map(function(s){ var v=s.data[ci]||0; return '<td class="num">'+(v?rpN(v):'')+'</td>'; }).join('')
+        +'<td class="num"><b>'+rpN((g.cat_totals&&g.cat_totals[ci])||0)+'</b></td></tr>';
+    });
+    h+='<tr class="ft"><td>'+t('rp_sum')+'</td>'+sers.map(function(s){ var st=s.data.reduce(function(a,b){ return a+(Number(b)||0); },0); gt+=st; return '<td class="num">'+rpN(st)+'</td>'; }).join('')+'<td class="num">'+rpN(gt)+'</td></tr>';
+  } else {
+    var counts=d.counts||{}, order=(d.order&&d.order.length)?d.order:Object.keys(counts);
+    if(!order.length) return '<div class="rp-none">'+t('rp_empty')+'</div>';
+    var tot=order.reduce(function(a,k){ return a+(Number(counts[k])||0); },0);
+    h+='<thead><tr><th>'+esc(c.field_label||'')+'</th><th>'+t('rp_value')+'</th><th>%</th></tr></thead><tbody>';
+    order.forEach(function(k){ var v=Number(counts[k])||0;
+      h+='<tr><td>'+esc(String(k))+'</td><td class="num">'+rpN(v)+'</td><td class="num">%'+(tot?Math.round(v/tot*1000)/10:0)+'</td></tr>'; });
+    h+='<tr class="ft"><td>'+t('rp_sum')+'</td><td class="num">'+rpN(tot)+'</td><td class="num">%100</td></tr>';
+  }
+  return h+'</tbody></table></div>';
+}
+function rpWords(words){
+  if(!words.length) return '<div class="rp-none">'+t('rp_empty')+'</div>';
+  var mx=Math.max.apply(null,words.map(function(w){ return w.count; }))||1;
+  return '<div class="rp-wc">'+words.map(function(w,i){ var sz=11+Math.round(w.count/mx*20);
+    return '<span style="font-size:'+sz+'px;color:'+rpCol(i)+';font-weight:'+(sz>22?600:400)+'" title="'+w.count+'">'+esc(w.word)+'</span>'; }).join('')+'</div>';
+}
+function rpTimeline(tl){
+  if(!tl.length) return '<div class="rp-none">'+t('rp_empty')+'</div>';
+  return rpBars(tl.map(function(x){ return x.date; }), tl.map(function(x){ return Number(x.count)||0; }), 0, false);
+}
 
 // ── Vakıf Eser Bilgi Formları (Supabase vakif_forms → künye + tüm denetimler) ──
 var VFORMS=null, VK_COUNTRIES=[], VK_COUNTRY=null, _vkInited=false;
