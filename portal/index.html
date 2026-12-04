@@ -310,6 +310,24 @@ table.dt input[type=checkbox]{width:18px;height:18px;}
         #secReport .rp-kpi{background:#161a22;border:1px solid #252b38;border-radius:12px;padding:12px 14px;text-align:center;}
         #secReport .rp-kpi .k{font-size:11.5px;color:#7a8099;font-weight:600;text-transform:uppercase;letter-spacing:.3px;}
         #secReport .rp-kpi .v{font-size:26px;font-weight:700;color:#4fd3dd;margin-top:4px;}
+        /* Denetim Durum Raporu (hazır şablon) */
+        #secReport .dd-sel{width:100%;background:#1d2130;border:1.5px solid #252b38;border-radius:9px;color:#f0ede8;font-size:14px;padding:9px 11px;font-family:inherit;margin-bottom:12px;}
+        #secReport .dd-kpi .s{font-size:11.5px;color:#7a8099;margin-top:4px;}
+        #secReport .dd-bar{height:7px;background:#252b38;border-radius:4px;margin-top:8px;overflow:hidden;}
+        #secReport .dd-bar>div{height:7px;border-radius:4px;}
+        #secReport .dd-pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;}
+        #secReport .dd-sum{font-size:13px;line-height:1.5;color:#c8c4bc;}
+        #secReport .dd-row{display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0;}
+        #secReport .dd-row .l{width:110px;color:#c8c4bc;flex:0 0 auto;}
+        #secReport .dd-row .b{flex:1;height:11px;background:#252b38;border-radius:3px;overflow:hidden;}
+        #secReport .dd-row .b>div{height:11px;border-radius:3px;}
+        #secReport .dd-row .n{width:44px;text-align:right;font-weight:700;}
+        #secReport .dd-c{border-top:1px solid #252b38;padding:10px 0;}
+        #secReport .dd-c:first-child{border-top:none;}
+        #secReport .dd-c .cn{font-weight:700;font-size:14px;margin-bottom:4px;}
+        #secReport .dd-p{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:5px 0;}
+        #secReport .dd-p .pn{flex:1;min-width:0;word-break:break-word;color:#c8c4bc;}
+        #secReport .dd-p .pv{white-space:nowrap;color:#7a8099;}
         #secReport .rp-hb{display:grid;grid-template-columns:minmax(70px,38%) 1fr auto;gap:6px 8px;align-items:center;font-size:12.5px;}
         #secReport .rp-hb .l{color:#c8c4bc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
         #secReport .rp-hb .t{background:#1e2330;border-radius:5px;height:14px;overflow:hidden;display:flex;}
@@ -579,7 +597,7 @@ var I18N = {
     st_working:'Çalışıyor', st_broken:'Çalışmıyor', st_uninspected:'Denetlenmedi',
     report_title:'Rapor Dashboard', rp_search_ph:'Rapor ara…', rp_back:'← Raporlar', rp_readonly:'Yalnız görüntüleme — raporlar OTTER’da düzenlenir.',
     rp_reports:'rapor', rp_charts:'grafik', rp_total:'Toplam yanıt', rp_updated:'Güncelleme', rp_no_data:'Henüz rapor yok — çevrimiçiyken "⟳ Güncelle".',
-    rp_no_match:'Eşleşen rapor yok.', rp_no_chart:'Bu raporda gösterilecek grafik yok.', rp_empty:'Bu grafik için veri yok.', rp_sum:'Toplam', rp_value:'Değer', rp_responses:'Yanıt', rp_not_found:'Rapor bulunamadı.',
+    dd_template:'Hazır şablon', rp_no_match:'Eşleşen rapor yok.', rp_no_chart:'Bu raporda gösterilecek grafik yok.', rp_empty:'Bu grafik için veri yok.', rp_sum:'Toplam', rp_value:'Değer', rp_responses:'Yanıt', rp_not_found:'Rapor bulunamadı.',
     new_response:'+ Yeni Yanıt', f_pending:'Onay Bekliyor', f_approved:'Onaylandı', f_revision:'Revize', f_deleted:'Silindi',
     new_feas:'+ Yeni Fizibilite', back_to_list:'← Listeye dön', feas_new:'Yeni Fizibilite',
     fz_coord:'Koordinat', fz_live:'(canlı)', fz_auto_coord:'(koordinattan otomatik)', fz_city:'İl / Vilayet', fz_online_auto:'(çevrimiçiyken otomatik)',
@@ -643,7 +661,7 @@ var I18N = {
     st_working:'Working', st_broken:'Not working', st_uninspected:'Not inspected',
     report_title:'Report Dashboard', rp_search_ph:'Search reports…', rp_back:'← Reports', rp_readonly:'View only — reports are edited in OTTER.',
     rp_reports:'reports', rp_charts:'charts', rp_total:'Total responses', rp_updated:'Updated', rp_no_data:'No reports yet — tap "⟳ Refresh" while online.',
-    rp_no_match:'No matching report.', rp_no_chart:'This report has no charts to show.', rp_empty:'No data for this chart.', rp_sum:'Total', rp_value:'Value', rp_responses:'Responses', rp_not_found:'Report not found.',
+    dd_template:'Template report', rp_no_match:'No matching report.', rp_no_chart:'This report has no charts to show.', rp_empty:'No data for this chart.', rp_sum:'Total', rp_value:'Value', rp_responses:'Responses', rp_not_found:'Report not found.',
     new_response:'+ New Response', f_pending:'Pending Approval', f_approved:'Approved', f_revision:'Revision', f_deleted:'Deleted',
     new_feas:'+ New Feasibility', back_to_list:'← Back to list', feas_new:'New Feasibility',
     fz_coord:'Coordinate', fz_live:'(live)', fz_auto_coord:'(auto from coordinates)', fz_city:'Province', fz_online_auto:'(auto when online)',
@@ -707,7 +725,7 @@ var I18N = {
     st_working:'Fonctionne', st_broken:'Hors service', st_uninspected:'Non inspecté',
     report_title:'Tableau de bord', rp_search_ph:'Rechercher un rapport…', rp_back:'← Rapports', rp_readonly:'Consultation seule — les rapports sont modifiés dans OTTER.',
     rp_reports:'rapports', rp_charts:'graphiques', rp_total:'Total des réponses', rp_updated:'Mise à jour', rp_no_data:'Aucun rapport — appuyez sur "⟳ Actualiser" en ligne.',
-    rp_no_match:'Aucun rapport correspondant.', rp_no_chart:'Ce rapport n’a aucun graphique.', rp_empty:'Aucune donnée pour ce graphique.', rp_sum:'Total', rp_value:'Valeur', rp_responses:'Réponses', rp_not_found:'Rapport introuvable.',
+    dd_template:'Modèle de rapport', rp_no_match:'Aucun rapport correspondant.', rp_no_chart:'Ce rapport n’a aucun graphique.', rp_empty:'Aucune donnée pour ce graphique.', rp_sum:'Total', rp_value:'Valeur', rp_responses:'Réponses', rp_not_found:'Rapport introuvable.',
     new_response:'+ Nouvelle réponse', f_pending:'En attente d\'approbation', f_approved:'Approuvé', f_revision:'Révision', f_deleted:'Supprimé',
     new_feas:'+ Nouvelle faisabilité', back_to_list:'← Retour à la liste', feas_new:'Nouvelle faisabilité',
     fz_coord:'Coordonnée', fz_live:'(en direct)', fz_auto_coord:'(auto depuis les coordonnées)', fz_city:'Province', fz_online_auto:'(auto en ligne)',
@@ -1749,7 +1767,7 @@ function rpRenderList(){
     if(q && String(r.title||'').toLocaleLowerCase('tr-TR').indexOf(q)<0) return;
     html+='<div class="rp-row" onclick="rpNavOpen('+i+')"><span class="ic">📊</span><div style="min-width:0;">'
       +'<div class="nm">'+esc(r.title||'Rapor')+'</div>'
-      +'<div class="sb">'+(r.chart_count||0)+' '+t('rp_charts')+' · '+t('rp_updated')+': '+esc(rpDate(r.updated_at))+'</div></div></div>';
+      +'<div class="sb">'+(rpTpl(r)?t('dd_template'):((r.chart_count||0)+' '+t('rp_charts')))+' · '+t('rp_updated')+': '+esc(rpDate(r.updated_at))+'</div></div></div>';
   });
   box.innerHTML=html||'<div class="rp-none">'+t('rp_no_match')+'</div>';
 }
@@ -1761,8 +1779,56 @@ function rpOpen(i){
   var html='<div class="rp-hero"><div class="nm">'+esc(r.title||'Rapor')+'</div><div class="chips">'
     +'<span class="ch">'+t('rp_total')+': '+rpN(r.total_responses||0)+'</span>'
     +'<span class="ch">'+t('rp_updated')+': '+esc(rpDate(r.updated_at))+'</span></div></div>';
+  var tpl=rpTpl(r);
+  if(tpl){ box.innerHTML='<div class="rp-hero"><div class="nm">'+esc(r.title||'Rapor')+'</div><div class="chips"><span class="ch">'+t('rp_updated')+': '+esc(rpDate(r.updated_at))+'</span></div></div>'
+    +'<div id="ddBox"></div>'; DD_DATA=tpl.data||{}; ddRender(DD_KEY||DD_DATA.default); rpView('detail'); window.scrollTo(0,0); return; }
   html+='<div class="rp-grid">'+rpChartsHTML(r.charts||[])+'</div>';
   box.innerHTML=html; rpView('detail'); window.scrollTo(0,0);
+}
+// ── Hazır şablon: Denetim Durum Raporu (OTTER tüm dönemleri önceden hesaplar; burada yalnız seçilir) ──
+var DD_DATA=null, DD_KEY=null;
+var DD_INS_COL={'Temsilcilik':'#7e9ee8','Partner':'#5ec4b5','Personel':'#e0a06b','Belirtilmemiş':'#94a3b8'};
+function rpTpl(r){ var c=(r&&r.charts||[])[0]; return (c&&c.chart_type==='template')?c:null; }
+function ddPill(p){ return p>=80?{l:'Yolunda',bg:'rgba(46,193,107,.16)',fg:'#2ec16b'}:(p>=65?{l:'Dikkat',bg:'rgba(245,158,11,.16)',fg:'#f59e0b'}:{l:'Riskli',bg:'rgba(224,92,107,.16)',fg:'#e05c6b'}); }
+function ddPct(a,b){ return b?Math.round(a/b*100):0; }
+function ddFmt(s){ var p=String(s||'').split('-'); return p.length===3?(p[2]+'.'+p[1]+'.'+p[0]):''; }
+function ddBar(p,col){ return '<div class="dd-bar"><div style="width:'+Math.max(0,Math.min(100,p))+'%;background:'+col+'"></div></div>'; }
+function ddKpi(k,v,sub,p,col){ return '<div class="rp-kpi dd-kpi"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="s">'+sub+'</div>'+ddBar(p,col)+'</div>'; }
+function ddRender(key){
+  var ps=(DD_DATA&&DD_DATA.periods)||[], box=document.getElementById('ddBox'); if(!box) return;
+  var c=ps.filter(function(x){return x.key===key;})[0]||ps.filter(function(x){return x.key===DD_DATA.default;})[0]||ps[0];
+  if(!c){ box.innerHTML='<div class="rp-none">'+t('rp_empty')+'</div>'; return; }
+  DD_KEY=c.key;
+  var h='<select class="dd-sel" onchange="ddRender(this.value)">'+ps.map(function(x){ return '<option value="'+esc(x.key)+'"'+(x.key===c.key?' selected':'')+'>'+esc(x.label)+' · '+ddFmt(x.start)+' – '+ddFmt(x.end)+'</option>'; }).join('')+'</select>';
+  var pct=ddPct(c.d,c.g), kalan=c.g-c.d, s=ddPill(pct), nwp=ddPct(c.nw,c.d);
+  h+='<div style="margin-bottom:10px;"><span class="dd-pill" style="background:'+s.bg+';color:'+s.fg+'">● '+s.l+'</span></div>';
+  h+='<div class="rp-grid"><div class="rp-kpis">'
+    +ddKpi('Tamamlanma','%'+pct,rpN(c.d)+' / '+rpN(c.g)+' kuyu denetlendi',pct,s.fg)
+    +ddKpi('Kalan Denetim',rpN(kalan),'Devam eden inşaat: '+rpN(c.dev)+' kuyu',ddPct(kalan,c.g),'#e0a06b')
+    +ddKpi('Çalışmayan Kuyu',rpN(c.nw),'Denetlenenlerin %'+nwp+'’i · Tamir: '+rpN(c.t),nwp,'#e05c6b')
+    +(c.bf>0?ddKpi('Bulunamayan Kuyu',rpN(c.bf),'Denetimde yerinde tespit edilemedi',Math.max(4,ddPct(c.bf,c.d)),'#94a3b8'):'')
+    +'</div>';
+  var ins=(c.ins||[]).filter(function(x){ return x.name!=='Belirtilmemiş'||x.n>0; });
+  var gp=function(n){ var f=ins.filter(function(x){return x.name===n;})[0]; return f?ddPct(f.n,c.d):0; };
+  h+='<div class="rp-card full"><h4>Yönetici Özeti</h4><div class="dd-sum">Dönem içinde denetim gereken '+rpN(c.g)+' kuyunun '+rpN(c.d)+' tanesi denetlendi (%'+pct+'). Denetimlerin %'+gp('Temsilcilik')+'’ini temsilcilik, %'+gp('Partner')+'’ini partnerler, %'+gp('Personel')+'’ini personel yaptı. Denetlenen kuyuların '+rpN(c.nw)+' tanesi çalışmıyor; denetlenen kuyulardan '+rpN(c.t)+' tanesinin tamiri tamamlandı.'+(c.bf>0?' '+rpN(c.bf)+' kuyu denetimde yerinde bulunamadı.':'')+'</div></div>';
+  // Ülke › Partner (mobilde tablo yerine kart)
+  var rows=c.rows||[], groups=[], cur=null;
+  rows.forEach(function(x){ if(x.first||!cur){ cur={country:x.country,items:[],g:0,d:0}; groups.push(cur); } cur.items.push(x); cur.g+=x.g; cur.d+=x.d; });
+  h+='<div class="rp-card full"><h4>Ülke ve Partner Bazında Denetim Durumu</h4>'+(groups.length?groups.map(function(gr){
+      var gp2=ddPct(gr.d,gr.g), gs=ddPill(gp2);
+      return '<div class="dd-c"><div class="cn">'+esc(gr.country)+' <span style="font-weight:500;color:#7a8099;font-size:12px;">· '+rpN(gr.d)+' / '+rpN(gr.g)+' · %'+gp2+'</span></div>'
+        +gr.items.map(function(x){ var p=ddPct(x.d,x.g), ps2=ddPill(p);
+          return '<div class="dd-p"><span class="pn">'+esc(x.partner||'—')+'</span><span class="pv">'+rpN(x.d)+'/'+rpN(x.g)+' · kalan '+rpN(x.g-x.d)+'</span><span class="dd-pill" style="background:'+ps2.bg+';color:'+ps2.fg+'">%'+p+'</span></div>'; }).join('')+'</div>';
+    }).join(''):'<div class="rp-none">'+t('rp_empty')+'</div>')
+    +'<div class="dd-c" style="font-weight:700;">Toplam: '+rpN(c.d)+' / '+rpN(c.g)+' · kalan '+rpN(kalan)+' · %'+pct+'</div></div>';
+  h+='<div class="rp-card"><h4>Denetimi Kim Yaptı?</h4>'+ins.map(function(x){ var p=ddPct(x.n,c.d);
+      return '<div class="dd-row"><span class="l">'+esc(x.name)+'</span><div class="b"><div style="width:'+p+'%;background:'+(DD_INS_COL[x.name]||'#94a3b8')+'"></div></div><span class="n">'+rpN(x.n)+'</span></div>'; }).join('')+'</div>';
+  var mx=Math.max(1,c.g,c.ac);
+  var fun=[['Açılan',c.ac,'#94a3b8'],['Denetim gereken',c.g,'#a5b4fc'],['Denetlenen',c.d,'#00B9C6'],['Çalışan',c.ok,'#2ec16b'],['Çalışmayan',c.nw,'#e05c6b'],['Tamir edilen',c.t,'#f59e0b']].concat(c.bf>0?[['Bulunamayan',c.bf,'#7a8099']]:[]);
+  h+='<div class="rp-card"><h4>Kuyu Durum Hunisi</h4>'+fun.map(function(f){ return '<div class="dd-row"><span class="l">'+f[0]+'</span><div class="b"><div style="width:'+Math.max(2,Math.round(f[1]/mx*100))+'%;background:'+f[2]+'"></div></div><span class="n">'+rpN(f[1])+'</span></div>'; }).join('')+'</div>';
+  var hy=c.hedef_yillar||[];
+  h+='<div class="rp-desc" style="grid-column:1/-1;">Tabela yılı '+(hy[0]===hy[1]?hy[0]:hy.join('–'))+' olan hedef kuyular.</div></div>';
+  box.innerHTML=h;
 }
 function rpChartsHTML(charts){
   if(!charts.length) return '<div class="rp-none" style="grid-column:1/-1;">'+t('rp_no_chart')+'</div>';
