@@ -1,4 +1,4 @@
-// OTTER Saha Portal — Supabase bağlantısı.
+// Beaver (saha portalı) — Supabase bağlantısı.
 // Publishable (anon) key PUBLIC'tir; güvenlik tamamen RLS + oturum (login) ile sağlanır.
 // Form güncellenince form-schema.js tazelenir (web-fill / mobil_apk'dan kopyalanır).
 var SUPABASE_URL   = "https://kmwimegtasucaswcmgoo.supabase.co";

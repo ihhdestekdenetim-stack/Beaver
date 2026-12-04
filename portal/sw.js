@@ -1,9 +1,9 @@
-/* OTTER Saha Portalı — Service Worker (çevrimdışı kabuk).
+/* Beaver (saha portalı) — Service Worker (çevrimdışı kabuk).
  * Kabuğu (HTML/JS/ikon) + supabase-js CDN'i önbelleğe alır → internet yokken açılır.
  * Supabase REST/Auth istekleri ASLA önbeklenmez (dinamik + kimlik) → doğrudan ağa gider;
  * çevrimdışı yazmalar uygulamadaki localStorage kuyruğuyla yönetilir.
  */
-var VERSION = "otter-portal-v54";
+var VERSION = "otter-portal-v57";
 var TILES = "otter-tiles";
 var SB_CDN = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";
 // supabase-js artık YERELDE barınıyor (supabase.min.js) → hiçbir runtime CDN bağımlılığı yok.
@@ -11,7 +11,7 @@ var FILES = [
   "./", "index.html",
   "config.js?v=4", "form-schema.js?v=4",
   "manifest.webmanifest",
-  "icon-192.png", "icon-512.png", "icon-maskable-512.png",
+  "icon-192.png", "icon-192.png?v=2", "icon-512.png", "icon-maskable-512.png", "beaver-yazi.png", "beaver-yazi-acik.png",
   "supabase.min.js?v=4",
   "jspdf.umd.min.js?v=1", "html2canvas.min.js?v=1",
   "countries.geojson?v=4",
