@@ -1896,7 +1896,8 @@ var VFORMS=null, VK_COUNTRIES=[], VK_COUNTRY=null, _vkInited=false;
 function _vkRatingField(){ try{ return (OTTER_FORM.fields||[]).filter(function(f){return f.type==='datatable';})[0]||null; }catch(e){ return null; } }
 function vkVal(x){ return (x==null||x==='')?'':esc(String(x)); }   // boş alan → boş göster
 async function initVakifTab(){
-  if(_vkInited) return; _vkInited=true;
+  if(_vkInited){ vkAfterLoad(VFORMS?{from:'mem'}:{from:'none'}); return; }   // geri ile dönüldü → ülke listesini yeniden çiz
+  _vkInited=true;
   var res=await loadVakif(false); vkAfterLoad(res);
 }
 function vkAfterLoad(res){
@@ -2007,6 +2008,9 @@ function vkSearch(){
   var hit=VFORMS.filter(function(f){ return nkey(String(f.well_id)).indexOf(q)>=0 || nkey(String(f.name||'')).indexOf(q)>=0; });
   if(!hit.length){ document.getElementById('vkInfo').textContent=t('vk_no_match')+raw; return; }
   if(hit.length===1){ vkNavOpen(encodeURIComponent(hit[0].well_id)); return; }
+  navTo(function(){ vkShowHits(hit); });   // arama sonucu da geri-yığınına girer
+}
+function vkShowHits(hit){
   VK_COUNTRY=null; _vkView('list'); document.getElementById('vkBack').classList.remove('hide');
   document.getElementById('vkList').innerHTML=hit.slice(0,300).map(vkRowHTML).join('');
   document.getElementById('vkInfo').textContent=hit.length+' '+t('vk_match');
