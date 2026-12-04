@@ -311,7 +311,8 @@ table.dt input[type=checkbox]{width:18px;height:18px;}
         #secReport .rp-kpi .k{font-size:11.5px;color:#7a8099;font-weight:600;text-transform:uppercase;letter-spacing:.3px;}
         #secReport .rp-kpi .v{font-size:26px;font-weight:700;color:#4fd3dd;margin-top:4px;}
         /* Denetim Durum Raporu (hazır şablon) */
-        #secReport .dd-pr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:12px;}
+        #secReport .dd-pr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 -16px 12px;padding:8px 16px;position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid transparent;}
+        #secReport .dd-pr.stuck{border-bottom-color:#252b38;box-shadow:0 6px 12px -8px rgba(0,0,0,.6);}
         #secReport .dd-pk{background:#161a22;border:1px solid #252b38;border-radius:10px;padding:8px 2px;text-align:center;cursor:pointer;color:#f0ede8;font-family:inherit;min-width:0;}
         #secReport .dd-pk.on{border-color:#00B9C6;background:rgba(0,185,198,.12);}
         #secReport .dd-pk .t{font-size:14px;font-weight:700;}
@@ -1805,17 +1806,28 @@ var DD_AY=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','
 // Dönem kartı başlığı/alt yazısı: '2026-Q4' → Ç4 · Eki–Ara ; '2026-Y' → Yıl · 2026
 function ddPk(x){ var q=/-Q(\d)$/.exec(x.key||''), a=+String(x.start||'').split('-')[1], b=+String(x.end||'').split('-')[1];
   return q?{t:'Ç'+q[1],r:(DD_AY[a-1]||'')+'–'+(DD_AY[b-1]||'')}:{t:'Yıl',r:String(x.start||'').slice(0,4)}; }
-// Animasyonlu dolum çubuğu: genişlik 0'dan data-w'ye (ddAnim ile) dolar
-function ddFill(p,col,sm){ return '<div class="dd-fill'+(sm?' sm':'')+'"><div data-w="'+Math.max(0,Math.min(100,p))+'" style="background:'+col+'"></div></div>'; }
-function ddAnim(box){ requestAnimationFrame(function(){ requestAnimationFrame(function(){
-  box.querySelectorAll('.dd-fill>div[data-w]').forEach(function(el){ el.style.width=el.getAttribute('data-w')+'%'; }); }); }); }
+// Animasyonlu dolum çubuğu: önceki dönemdeki genişlikten (yoksa 0) data-w'ye akar; k = ülke/partner anahtarı
+function ddFill(p,col,sm,k){ return '<div class="dd-fill'+(sm?' sm':'')+'"><div data-k="'+esc(k||'')+'" data-w="'+Math.max(0,Math.min(100,p))+'" style="background:'+col+'"></div></div>'; }
+function ddWidths(el){ var m={}; if(el) el.querySelectorAll('.dd-fill>div[data-k]').forEach(function(d){ m[d.getAttribute('data-k')]=d.style.width; }); return m; }
+function ddAnim(el,old){ el.querySelectorAll('.dd-fill>div[data-w]').forEach(function(d){ var o=old[d.getAttribute('data-k')]; if(o) d.style.width=o; });
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){
+    el.querySelectorAll('.dd-fill>div[data-w]').forEach(function(d){ d.style.width=d.getAttribute('data-w')+'%'; }); }); }); }
+// Şerit üste yapışınca alt çizgi/gölge
+function ddStick(){ var pr=document.querySelector('#ddBox .dd-pr'); if(pr) pr.classList.toggle('stuck', pr.getBoundingClientRect().top<=0.5 && window.scrollY>0); }
+window.addEventListener('scroll',ddStick,{passive:true});
 function ddRender(key){
   var ps=(DD_DATA&&DD_DATA.periods)||[], box=document.getElementById('ddBox'); if(!box) return;
   var c=ps.filter(function(x){return x.key===key;})[0]||ps.filter(function(x){return x.key===DD_DATA.default;})[0]||ps[0];
   if(!c){ box.innerHTML='<div class="rp-none">'+t('rp_empty')+'</div>'; return; }
   DD_KEY=c.key;
-  var h='<div class="dd-pr">'+ps.map(function(x){ var k=ddPk(x);
-      return '<button type="button" class="dd-pk'+(x.key===c.key?' on':'')+'" title="'+esc(x.label)+' · '+ddFmt(x.start)+' – '+ddFmt(x.end)+'" onclick="ddRender(\''+esc(x.key)+'\')"><div class="t">'+k.t+'</div><div class="r">'+k.r+'</div></button>'; }).join('')+'</div>';
+  var body=document.getElementById('ddBody');
+  if(!body||!box.querySelector('.dd-pr')){
+    box.innerHTML='<div class="dd-pr">'+ps.map(function(x){ var k=ddPk(x);
+      return '<button type="button" class="dd-pk" data-key="'+esc(x.key)+'" title="'+esc(x.label)+' · '+ddFmt(x.start)+' – '+ddFmt(x.end)+'" onclick="ddRender(this.getAttribute(\'data-key\'))"><div class="t">'+k.t+'</div><div class="r">'+k.r+'</div></button>'; }).join('')+'</div><div id="ddBody"></div>';
+    body=document.getElementById('ddBody');
+  }
+  box.querySelectorAll('.dd-pk').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-key')===c.key); });
+  var h='';
   var pct=ddPct(c.d,c.g), kalan=c.g-c.d, s=ddPill(pct), nwp=ddPct(c.nw,c.d);
   h+='<div style="margin-bottom:10px;"><span class="dd-pill" style="background:'+s.bg+';color:'+s.fg+'">● '+s.l+'</span></div>';
   h+='<div class="rp-grid"><div class="rp-kpis">'
@@ -1832,11 +1844,11 @@ function ddRender(key){
   rows.forEach(function(x){ if(x.first||!cur){ cur={country:x.country,items:[],g:0,d:0}; groups.push(cur); } cur.items.push(x); cur.g+=x.g; cur.d+=x.d; });
   h+='<div class="rp-card full"><h4>Ülke ve Partner Bazında Denetim Durumu</h4>'+(groups.length?groups.map(function(gr){
       var gp2=ddPct(gr.d,gr.g), gs=ddPill(gp2);
-      return '<div class="dd-c"><div class="cn">'+esc(gr.country)+' <span style="font-weight:500;color:#7a8099;font-size:12px;">· '+rpN(gr.d)+' / '+rpN(gr.g)+' · %'+gp2+'</span></div>'+ddFill(gp2,gs.fg)
+      return '<div class="dd-c"><div class="cn">'+esc(gr.country)+' <span style="font-weight:500;color:#7a8099;font-size:12px;">· '+rpN(gr.d)+' / '+rpN(gr.g)+' · %'+gp2+'</span></div>'+ddFill(gp2,gs.fg,0,'c:'+gr.country)
         +gr.items.map(function(x){ var p=ddPct(x.d,x.g), ps2=ddPill(p);
-          return '<div class="dd-p"><span class="pn">'+esc(x.partner||'—')+'</span><span class="pv">'+rpN(x.d)+'/'+rpN(x.g)+' · kalan '+rpN(x.g-x.d)+'</span><span class="dd-pill" style="background:'+ps2.bg+';color:'+ps2.fg+'">%'+p+'</span></div>'+ddFill(p,ps2.fg,1); }).join('')+'</div>';
+          return '<div class="dd-p"><span class="pn">'+esc(x.partner||'—')+'</span><span class="pv">'+rpN(x.d)+'/'+rpN(x.g)+' · kalan '+rpN(x.g-x.d)+'</span><span class="dd-pill" style="background:'+ps2.bg+';color:'+ps2.fg+'">%'+p+'</span></div>'+ddFill(p,ps2.fg,1,'p:'+gr.country+'|'+(x.partner||'')); }).join('')+'</div>';
     }).join(''):'<div class="rp-none">'+t('rp_empty')+'</div>')
-    +'<div class="dd-c" style="font-weight:700;">Toplam: '+rpN(c.d)+' / '+rpN(c.g)+' · kalan '+rpN(kalan)+' · %'+pct+ddFill(pct,s.fg)+'</div></div>';
+    +'<div class="dd-c" style="font-weight:700;">Toplam: '+rpN(c.d)+' / '+rpN(c.g)+' · kalan '+rpN(kalan)+' · %'+pct+ddFill(pct,s.fg,0,'t')+'</div></div>';
   h+='<div class="rp-card"><h4>Denetimi Kim Yaptı?</h4>'+ins.map(function(x){ var p=ddPct(x.n,c.d);
       return '<div class="dd-row"><span class="l">'+esc(x.name)+'</span><div class="b"><div style="width:'+p+'%;background:'+(DD_INS_COL[x.name]||'#94a3b8')+'"></div></div><span class="n">'+rpN(x.n)+'</span></div>'; }).join('')+'</div>';
   var mx=Math.max(1,c.g,c.ac);
@@ -1844,7 +1856,10 @@ function ddRender(key){
   h+='<div class="rp-card"><h4>Kuyu Durum Hunisi</h4>'+fun.map(function(f){ return '<div class="dd-row"><span class="l">'+f[0]+'</span><div class="b"><div style="width:'+Math.max(2,Math.round(f[1]/mx*100))+'%;background:'+f[2]+'"></div></div><span class="n">'+rpN(f[1])+'</span></div>'; }).join('')+'</div>';
   var hy=c.hedef_yillar||[];
   h+='<div class="rp-desc" style="grid-column:1/-1;">Tabela yılı '+(hy[0]===hy[1]?hy[0]:hy.join('–'))+' olan hedef kuyular.</div></div>';
-  box.innerHTML=h; ddAnim(box);
+  var y=window.scrollY, old=ddWidths(body);
+  body.style.minHeight=body.offsetHeight+'px';        // geçişte sayfa boyu kısalıp ekran zıplamasın
+  body.innerHTML=h; ddAnim(body,old);
+  window.scrollTo(0,y); body.style.minHeight=''; window.scrollTo(0,y); ddStick();
 }
 function rpChartsHTML(charts){
   if(!charts.length) return '<div class="rp-none" style="grid-column:1/-1;">'+t('rp_no_chart')+'</div>';
