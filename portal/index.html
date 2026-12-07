@@ -928,7 +928,7 @@ async function enterApp(user){
   applyModulePerms();                        // izinli modülleri göster, diğerlerini gizle
   applyI18n();                               // dil paketini uygula (login sonrası)
   updateNet();                               // ağ göstergesi
-  navSeed(function(){ showTab('home'); }); loadResponses(); loadRevisions(); loadUsers(); loadOzet().then(function(){ return loadReports(false); }).then(renderHome).catch(function(){});   // ilk ekran = modül kareleri (geri-yığını kökü)
+  navSeed(function(){ showTab('home'); }); loadResponses(); loadRevisions(); loadUsers(); loadOzet().then(function(){ return loadReports(false); }).then(renderHome).then(rpTazele).catch(function(){});   // ilk ekran = modül kareleri (geri-yığını kökü)
   if(veriGirer()&&modAllowed('rev')) wellsHazirla();   // mesafe kontrolü sahada çevrimdışı da çalışsın
   flushOutbox();                             // giriş sonrası bekleyenleri gönder
 }
@@ -2145,8 +2145,19 @@ function rpN(v){ var n=Number(v); return isFinite(n)?n.toLocaleString(LANG==='tr
 function rpDate(s){ try{ var d=new Date(s); return isNaN(d)?'':d.toLocaleString(LANG==='tr'?'tr-TR':LANG,{dateStyle:'short',timeStyle:'short'}); }catch(e){ return ''; } }
 async function initReportTab(){
   rpView('list');
-  if(_rpInited){ rpRenderList(); return; } _rpInited=true;
-  rpAfterLoad(await loadReports(false));
+  if(_rpInited){ rpRenderList(); rpTazele(); return; } _rpInited=true;
+  rpAfterLoad(await loadReports(false)); rpTazele();
+}
+// Kayıtlı raporlar hemen gösterilir; internet varsa arkada yenisi alınır (en çok dakikada bir)
+var RP_ACIK=null, _rpTaze=false;
+async function rpTazele(){
+  if(_rpTaze||!navigator.onLine||ME.role==='partner'||!modAllowed('report')||Date.now()-RP_TS<60000) return;
+  _rpTaze=true; var res=null, eski=JSON.stringify(RP);
+  try{ res=await loadReports(true); }catch(e){} _rpTaze=false;
+  if(!res||res.from!=='online') return;
+  rpAfterLoad(res); renderHome();
+  var i=RP.findIndex(function(r){ return r.id===RP_ACIK; }), y=window.scrollY;
+  if(i>=0&&JSON.stringify(RP)!==eski&&!document.getElementById('secReport').classList.contains('hide')&&!document.getElementById('rpDetailView').classList.contains('hide')){ rpOpen(i); window.scrollTo(0,y); }
 }
 async function rpRefresh(){ document.getElementById('rpInfo').textContent=t('loading'); rpAfterLoad(await loadReports(true)); }
 async function loadReports(forceOnline){
@@ -2183,6 +2194,7 @@ function rpRenderList(){
 }
 function rpNavOpen(i){ navTo(function(){ rpOpen(i); }); }
 function rpOpen(i){
+  RP_ACIK=((RP||[])[i]||{}).id;
   showTab('report'); var r=(RP||[])[i];
   var box=document.getElementById('rpDetail');
   if(!r){ box.innerHTML='<div class="rp-none">'+t('rp_not_found')+'</div>'; rpView('detail'); return; }
