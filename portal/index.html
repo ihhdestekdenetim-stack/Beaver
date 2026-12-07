@@ -597,6 +597,7 @@ table.dt input[type=checkbox]{width:18px;height:18px;}
         <div class="actions" id="respFormActions">
           <button class="btn ghost" id="btnSaveDraft" data-i18n="save_draft">Taslak Kaydet</button>
           <button class="btn ok" id="btnSubmit" data-i18n="submit_approval">Gönder (onaya)</button>
+          <button class="btn ok hide" id="btnAdSave" data-i18n="ad_save" onclick="adRespKaydet()">Kaydet</button>
         </div>
       </div>
     </section>
@@ -617,7 +618,7 @@ table.dt input[type=checkbox]{width:18px;height:18px;}
 
 <!-- Mesafe ihlali / koordinat uyarısı (display JS ile açılır) -->
 <div id="msOverlay" class="ms-ov" role="alertdialog" aria-labelledby="msTitle"><div class="ms-box"><b id="msTitle"></b><div id="msBody"></div>
-  <button class="btn" style="width:100%;margin-top:6px;" onclick="msKapat()" data-i18n="ms_ok">Tamam</button></div></div>
+  <button class="btn" id="msBtn" style="width:100%;margin-top:6px;" onclick="msKapat()" data-i18n="ms_ok">Tamam</button></div></div>
 
 <script src="supabase.min.js?v=4"></script>
 <script src="leaflet.js?v=4"></script>
@@ -645,7 +646,7 @@ var I18N = {
     sign_in:'Giriş Yap', login_need:'Kullanıcı adı ve şifre gerekli.', login_fail:'Giriş başarısız: kullanıcı adı veya şifre hatalı.',
     my_account:'Profil', home:'Ana Ekran', net_online:'Çevrimiçi', net_offline:'Çevrimdışı', net_waiting:'bekliyor', select_opt:'— seçin —',
     m_resp:'Denetim', m_resp_sub:'Yanıtlar', m_rev:'Fizibilite', m_rev_sub:'Yeni / Revizyon',
-    m_map:'GPS', m_map_sub:'Harita', m_vakif:'Vakıf Eser', m_vakif_sub:'Bilgi Kartı', m_report:'Rapor', m_report_sub:'Panel', role:'Rol', role_field:'Editör (Personel)', role_admin:'Admin (Personel)', role_yonetici:'Yönetici (Personel)', role_saha:'Saha Kullanıcısı', role_viewer:'Görüntüleyici', who_all:'Herkesin kayıtları', who_me:'Yalnız benim', who_sent:'Gönderen', who_assigned:'Atanan', other_note:'Başka bir kullanıcının kaydı; yalnızca görüntülenir.', us_title:'Kullanıcılar', us_count:'hesap', us_on:'Aktif', us_off:'Pasif', us_none:'Kullanıcı listesi henüz gelmedi.', us_note:'Hesaplar ve roller OTTER’da düzenlenir.', role_partner:'Partner', role_baskan_yardimcisi:'Başkan Yardımcısı', hm_sent:'Gönderdiğim', hm_rev:'Revize', hm_wait:'Bekleyen', hm_mods:'Modüller', hm_wells:'kuyu', hm_new:"Yeni Denetim", hm_my_wells:"Kuyularımın denetimi", hm_working:"Çalışıyor", hm_broken:"Çalışmıyor", hm_fixed:"Tamir edilen", hm_repair:"Tamir bekleyen kuyularım", hm_repair_none:"Tamir bekleyen kuyu yok.", hm_more:"ve {n} kuyu daha", hm_feas:"Fizibilite taleplerim", hm_approved:"Onaylanan", hm_rev_asked:"Revize istenen", hm_general:"Genel denetim durumu", hm_done:"Tamamlanan kuyu", hm_ongoing:"Devam eden", hm_prio:"Öncelikli ülkeler", hm_prio_none:"Tüm ülkeler yolunda.", hm_wait_data:"Veriler henüz hazırlanmadı.", hm_no_target:"Bu dönemde denetlenecek kuyu yok.", hm_ok:"Yolunda", hm_warn:"Dikkat", hm_risk:"Riskli", hm_my_report:"Denetim Raporum", fz_otter_check:"Mesafe OTTER'da kontrol edilecek", partner_org:"Partner kurumu",
+    ad_title:'İşlem yapılamadı', ad_offline:'Düzenleme ve silme için internet bağlantısı gerekir.', ad_note:'Admin düzenlemesi · Kaydın sahibi', ad_save:'Kaydet', ad_saved:'Kaydedildi. Kayıt yeniden onaya gönderildi.', ad_stale:'Bu kayıt siz açtıktan sonra değişmiş. Sayfayı yenileyip yeniden deneyin.', ad_noauth:'Bu işlem için Admin yetkisi gerekir. Çıkış yapıp yeniden girin.', ad_del:'Sil', ad_cancel:'Vazgeç', ad_del_q:'Bu kayıt silinsin mi?', ad_del_info:'Kayıt “Silindi” görünür ve sonraki veri çekmede OTTER’dan da kaldırılır.', ad_deleted:'Kayıt silindi.', m_map:'GPS', m_map_sub:'Harita', m_vakif:'Vakıf Eser', m_vakif_sub:'Bilgi Kartı', m_report:'Rapor', m_report_sub:'Panel', role:'Rol', role_field:'Editör (Personel)', role_admin:'Admin (Personel)', role_yonetici:'Yönetici (Personel)', role_saha:'Saha Kullanıcısı', role_viewer:'Görüntüleyici', who_all:'Herkesin kayıtları', who_me:'Yalnız benim', who_sent:'Gönderen', who_assigned:'Atanan', other_note:'Başka bir kullanıcının kaydı; yalnızca görüntülenir.', us_title:'Kullanıcılar', us_count:'hesap', us_on:'Aktif', us_off:'Pasif', us_none:'Kullanıcı listesi henüz gelmedi.', us_note:'Hesaplar ve roller OTTER’da düzenlenir.', role_partner:'Partner', role_baskan_yardimcisi:'Başkan Yardımcısı', hm_sent:'Gönderdiğim', hm_rev:'Revize', hm_wait:'Bekleyen', hm_mods:'Modüller', hm_wells:'kuyu', hm_new:"Yeni Denetim", hm_my_wells:"Kuyularımın denetimi", hm_working:"Çalışıyor", hm_broken:"Çalışmıyor", hm_fixed:"Tamir edilen", hm_repair:"Tamir bekleyen kuyularım", hm_repair_none:"Tamir bekleyen kuyu yok.", hm_more:"ve {n} kuyu daha", hm_feas:"Fizibilite taleplerim", hm_approved:"Onaylanan", hm_rev_asked:"Revize istenen", hm_general:"Genel denetim durumu", hm_done:"Tamamlanan kuyu", hm_ongoing:"Devam eden", hm_prio:"Öncelikli ülkeler", hm_prio_none:"Tüm ülkeler yolunda.", hm_wait_data:"Veriler henüz hazırlanmadı.", hm_no_target:"Bu dönemde denetlenecek kuyu yok.", hm_ok:"Yolunda", hm_warn:"Dikkat", hm_risk:"Riskli", hm_my_report:"Denetim Raporum", fz_otter_check:"Mesafe OTTER'da kontrol edilecek", partner_org:"Partner kurumu",
     acct_info:'Hesap Bilgileri', display_name:'Görünen Ad', email:'E-posta', created:'Oluşturulma', last_login:'Son Giriş',
     language:'Dil', change_pass:'Şifre Değiştir', change_pass_hint:'Yeni şifreni belirle (en az 6 karakter). Değiştirmek için internet gerekir.',
     new_pass:'Yeni Şifre', new_pass2:'Yeni Şifre (tekrar)', update_pass:'Şifreyi Güncelle',
@@ -712,7 +713,7 @@ var I18N = {
     sign_in:'Sign in', login_need:'Username and password are required.', login_fail:'Login failed: wrong username or password.',
     my_account:'Profile', home:'Home', net_online:'Online', net_offline:'Offline', net_waiting:'pending', select_opt:'— select —',
     m_resp:'Inspection', m_resp_sub:'Responses', m_rev:'Feasibility', m_rev_sub:'New / Revision',
-    m_map:'GPS', m_map_sub:'Map', m_vakif:'Vakıf Eser', m_vakif_sub:'Info Card', m_report:'Report', m_report_sub:'Dashboard', role:'Role', role_field:'Editor (Staff)', role_admin:'Admin (Staff)', role_yonetici:'Manager (Staff)', role_saha:'Field User', role_viewer:'Viewer', who_all:'Everyone’s records', who_me:'Only mine', who_sent:'Sent by', who_assigned:'Assigned to', other_note:'Another user’s record; view only.', us_title:'Users', us_count:'accounts', us_on:'Active', us_off:'Inactive', us_none:'The user list is not available yet.', us_note:'Accounts and roles are managed in OTTER.', role_partner:'Partner', role_baskan_yardimcisi:'Vice President', hm_sent:'Sent', hm_rev:'Revision', hm_wait:'Pending', hm_mods:'Modules', hm_wells:'wells', hm_new:"New Inspection", hm_my_wells:"Inspection of my wells", hm_working:"Working", hm_broken:"Not working", hm_fixed:"Repaired", hm_repair:"My wells awaiting repair", hm_repair_none:"No wells awaiting repair.", hm_more:"and {n} more wells", hm_feas:"My feasibility requests", hm_approved:"Approved", hm_rev_asked:"Revision requested", hm_general:"Overall inspection status", hm_done:"Completed wells", hm_ongoing:"In progress", hm_prio:"Priority countries", hm_prio_none:"All countries are on track.", hm_wait_data:"Data is not ready yet.", hm_no_target:"No wells to inspect in this period.", hm_ok:"On track", hm_warn:"Attention", hm_risk:"At risk", hm_my_report:"My Inspection Report", fz_otter_check:"Distance will be checked in OTTER", partner_org:"Partner organization",
+    ad_title:'Action not possible', ad_offline:'Editing and deleting need an internet connection.', ad_note:'Admin edit · Record owner', ad_save:'Save', ad_saved:'Saved. The record is waiting for approval again.', ad_stale:'This record changed after you opened it. Refresh and try again.', ad_noauth:'This needs the Admin role. Sign out and sign in again.', ad_del:'Delete', ad_cancel:'Cancel', ad_del_q:'Delete this record?', ad_del_info:'The record will show as “Deleted” and will be removed from OTTER at the next sync.', ad_deleted:'Record deleted.', m_map:'GPS', m_map_sub:'Map', m_vakif:'Vakıf Eser', m_vakif_sub:'Info Card', m_report:'Report', m_report_sub:'Dashboard', role:'Role', role_field:'Editor (Staff)', role_admin:'Admin (Staff)', role_yonetici:'Manager (Staff)', role_saha:'Field User', role_viewer:'Viewer', who_all:'Everyone’s records', who_me:'Only mine', who_sent:'Sent by', who_assigned:'Assigned to', other_note:'Another user’s record; view only.', us_title:'Users', us_count:'accounts', us_on:'Active', us_off:'Inactive', us_none:'The user list is not available yet.', us_note:'Accounts and roles are managed in OTTER.', role_partner:'Partner', role_baskan_yardimcisi:'Vice President', hm_sent:'Sent', hm_rev:'Revision', hm_wait:'Pending', hm_mods:'Modules', hm_wells:'wells', hm_new:"New Inspection", hm_my_wells:"Inspection of my wells", hm_working:"Working", hm_broken:"Not working", hm_fixed:"Repaired", hm_repair:"My wells awaiting repair", hm_repair_none:"No wells awaiting repair.", hm_more:"and {n} more wells", hm_feas:"My feasibility requests", hm_approved:"Approved", hm_rev_asked:"Revision requested", hm_general:"Overall inspection status", hm_done:"Completed wells", hm_ongoing:"In progress", hm_prio:"Priority countries", hm_prio_none:"All countries are on track.", hm_wait_data:"Data is not ready yet.", hm_no_target:"No wells to inspect in this period.", hm_ok:"On track", hm_warn:"Attention", hm_risk:"At risk", hm_my_report:"My Inspection Report", fz_otter_check:"Distance will be checked in OTTER", partner_org:"Partner organization",
     acct_info:'Account Information', display_name:'Display Name', email:'Email', created:'Created', last_login:'Last Sign-in',
     language:'Language', change_pass:'Change Password', change_pass_hint:'Set a new password (at least 6 characters). Internet is required to change it.',
     new_pass:'New Password', new_pass2:'New Password (again)', update_pass:'Update Password',
@@ -779,7 +780,7 @@ var I18N = {
     sign_in:'Se connecter', login_need:'Identifiant et mot de passe requis.', login_fail:'Échec de connexion : identifiant ou mot de passe incorrect.',
     my_account:'Profil', home:'Accueil', net_online:'En ligne', net_offline:'Hors ligne', net_waiting:'en attente', select_opt:'— sélectionner —',
     m_resp:'Inspection', m_resp_sub:'Réponses', m_rev:'Faisabilité', m_rev_sub:'Nouveau / Révision',
-    m_map:'GPS', m_map_sub:'Carte', m_vakif:'Vakıf Eser', m_vakif_sub:'Fiche info', m_report:'Rapport', m_report_sub:'Tableau de bord', role:'Rôle', role_field:'Éditeur (Personnel)', role_admin:'Admin (Personnel)', role_yonetici:'Responsable (Personnel)', role_saha:'Utilisateur terrain', role_viewer:'Lecteur', who_all:'Tous les enregistrements', who_me:'Les miens', who_sent:'Envoyé par', who_assigned:'Affecté à', other_note:'Enregistrement d’un autre utilisateur ; lecture seule.', us_title:'Utilisateurs', us_count:'comptes', us_on:'Actif', us_off:'Inactif', us_none:'La liste des utilisateurs n’est pas encore disponible.', us_note:'Les comptes et les rôles sont gérés dans OTTER.', role_partner:'Partenaire', role_baskan_yardimcisi:'Vice-président', hm_sent:'Envoyés', hm_rev:'Révision', hm_wait:'En attente', hm_mods:'Modules', hm_wells:'puits', hm_new:"Nouvelle inspection", hm_my_wells:"Inspection de mes puits", hm_working:"Fonctionne", hm_broken:"En panne", hm_fixed:"Réparés", hm_repair:"Mes puits à réparer", hm_repair_none:"Aucun puits à réparer.", hm_more:"et {n} autres puits", hm_feas:"Mes demandes de faisabilité", hm_approved:"Approuvées", hm_rev_asked:"Révision demandée", hm_general:"État général des inspections", hm_done:"Puits terminés", hm_ongoing:"En cours", hm_prio:"Pays prioritaires", hm_prio_none:"Tous les pays sont en bonne voie.", hm_wait_data:"Les données ne sont pas encore prêtes.", hm_no_target:"Aucun puits à inspecter sur cette période.", hm_ok:"En bonne voie", hm_warn:"Attention", hm_risk:"À risque", hm_my_report:"Mon rapport d’inspection", fz_otter_check:"La distance sera vérifiée dans OTTER", partner_org:"Organisation partenaire",
+    ad_title:'Action impossible', ad_offline:'La modification et la suppression nécessitent une connexion internet.', ad_note:'Modification Admin · Propriétaire', ad_save:'Enregistrer', ad_saved:'Enregistré. La fiche attend de nouveau l’approbation.', ad_stale:'Cette fiche a changé depuis son ouverture. Actualisez et réessayez.', ad_noauth:'Le rôle Admin est requis. Déconnectez-vous puis reconnectez-vous.', ad_del:'Supprimer', ad_cancel:'Annuler', ad_del_q:'Supprimer cette fiche ?', ad_del_info:'La fiche apparaîtra « Supprimée » et sera retirée d’OTTER à la prochaine synchronisation.', ad_deleted:'Fiche supprimée.', m_map:'GPS', m_map_sub:'Carte', m_vakif:'Vakıf Eser', m_vakif_sub:'Fiche info', m_report:'Rapport', m_report_sub:'Tableau de bord', role:'Rôle', role_field:'Éditeur (Personnel)', role_admin:'Admin (Personnel)', role_yonetici:'Responsable (Personnel)', role_saha:'Utilisateur terrain', role_viewer:'Lecteur', who_all:'Tous les enregistrements', who_me:'Les miens', who_sent:'Envoyé par', who_assigned:'Affecté à', other_note:'Enregistrement d’un autre utilisateur ; lecture seule.', us_title:'Utilisateurs', us_count:'comptes', us_on:'Actif', us_off:'Inactif', us_none:'La liste des utilisateurs n’est pas encore disponible.', us_note:'Les comptes et les rôles sont gérés dans OTTER.', role_partner:'Partenaire', role_baskan_yardimcisi:'Vice-président', hm_sent:'Envoyés', hm_rev:'Révision', hm_wait:'En attente', hm_mods:'Modules', hm_wells:'puits', hm_new:"Nouvelle inspection", hm_my_wells:"Inspection de mes puits", hm_working:"Fonctionne", hm_broken:"En panne", hm_fixed:"Réparés", hm_repair:"Mes puits à réparer", hm_repair_none:"Aucun puits à réparer.", hm_more:"et {n} autres puits", hm_feas:"Mes demandes de faisabilité", hm_approved:"Approuvées", hm_rev_asked:"Révision demandée", hm_general:"État général des inspections", hm_done:"Puits terminés", hm_ongoing:"En cours", hm_prio:"Pays prioritaires", hm_prio_none:"Tous les pays sont en bonne voie.", hm_wait_data:"Les données ne sont pas encore prêtes.", hm_no_target:"Aucun puits à inspecter sur cette période.", hm_ok:"En bonne voie", hm_warn:"Attention", hm_risk:"À risque", hm_my_report:"Mon rapport d’inspection", fz_otter_check:"La distance sera vérifiée dans OTTER", partner_org:"Organisation partenaire",
     acct_info:'Informations du compte', display_name:'Nom affiché', email:'E-mail', created:'Créé le', last_login:'Dernière connexion',
     language:'Langue', change_pass:'Changer le mot de passe', change_pass_hint:'Définissez un nouveau mot de passe (au moins 6 caractères). Une connexion internet est requise.',
     new_pass:'Nouveau mot de passe', new_pass2:'Nouveau mot de passe (répéter)', update_pass:'Mettre à jour',
@@ -1163,6 +1164,7 @@ var MOD_KEYS=['resp','rev','map','vakif','report'];
 var ROLE_MODS={admin:MOD_KEYS, yonetici:MOD_KEYS, field:MOD_KEYS, saha:['resp','rev','map'], viewer:['report'], partner:['rev','map','report'], baskan_yardimcisi:['map','report']};   // sunucu kısıtı: supabase_rol_ozet.sql
 function veriGirer(){ return !!ME&&['field','saha','yonetici','admin'].indexOf(ME.role)>=0; }      // denetim + koordinat teyidi girebilir
 function herkesiGorur(){ return !!ME&&(ME.role==='yonetici'||ME.role==='admin'); }
+function adminMi(){ return !!ME&&ME.role==='admin'; }        // tüm kayıtları düzenler/siler (sunucuda beaver_admin_* denetler)
 function benim(r){ var u=r.owner_uid||r.assigned_uid; return !u||u===ME.uid; }
 var KIM='';                                  // Yönetici/Admin liste filtresi: ''=herkes, '*'=benim, yoksa kullanıcı adı
 function kimUygun(r){ return !KIM||(KIM==='*'?benim(r):(r.owner_username||r.assigned_username)===KIM); }
@@ -1357,6 +1359,64 @@ function toggleFilter(btn, cat){
   else { RESP_FILTER[cat]=1; btn.classList.add('active'); }
   renderResponses();
 }
+function adBtn(tur,id,goster){           // Admin: Düzenle + Sil (silinmiş kayıtta yalnız Görüntüle)
+  return goster?'<div class="actions" style="margin-top:10px;"><button class="btn ghost sm" style="flex:1" onclick="adDuzenle(\''+tur+'\','+id+')">✎ '+esc(t('btn_edit'))+'</button><button class="btn ghost sm" style="flex:1;color:var(--err);border-color:var(--err)" onclick="adSil(\''+tur+'\','+id+')">🗑 '+esc(t('ad_del'))+'</button></div>':'';
+}
+var AD=null;                              // açık Admin düzenlemesi: {tur,id,seen,data}
+function adKayit(tur,id){ return (tur==='response'?RESP:tur==='feas'?FEAS:REV).filter(function(x){ return x.id===id; })[0]; }
+function adOnline(){ if(navigator.onLine) return true; msAc('ad_title','<p>'+esc(t('ad_offline'))+'</p>'); return false; }
+function adNot(r){ return t('ad_note')+': '+(r.owner_username||r.assigned_username||''); }
+function adHata(e){ var m=String((e&&e.message)||''); return /kayit_degismis/.test(m)?t('ad_stale'):/yetki_yok/.test(m)?t('ad_noauth'):t('msg_save_fail')+m; }
+async function adRpc(ad,p){ try{ return (await sb.rpc(ad,p)).error; }catch(e){ return e; } }
+async function adYenile(tur){ if(tur==='response') await loadResponses(); else await loadRevisions(); }
+function adDuzenle(tur,id){ if(!adOnline()) return; if(tur==='response'){ openResponse(id); return; } adFeasAc(tur,id); }
+function adFeasAc(tur,id){
+  var r=adKayit(tur,id); if(!r) return;
+  var son=tur==='rev'?r:yeniUstte(REV).filter(function(x){ return x.feas_id==='Saha Fizibilite:'+id&&x.status!=='closed'; })[0];
+  var d=Object.assign({},tur==='feas'?r:{},son?son.current:{},son?son.revised:{});
+  var alan=Object.keys(REVISABLE_LABELS).filter(function(k){ return tur==='feas'||(r.fields||[]).indexOf(k)>=0; });
+  AD={tur:tur,id:id,seen:r.updated_at,coord:d.raw_coord||'',ilk:d}; editingRev=null;
+  document.getElementById('revFormTitle').textContent=t('btn_edit')+': '+(tur==='feas'?'Saha Fizibilite:'+id:r.feas_id);
+  document.getElementById('revNote').textContent=adNot(r); hideMsg('revFormMsg');
+  document.getElementById('revFields').innerHTML=alan.map(function(k){ return '<label class="fl">'+esc(REVISABLE_LABELS[k])+'</label><input type="text" data-rk="'+k+'" value="'+esc(d[k]||'')+'"/>'; }).join('');
+  var b=document.getElementById('btnRevSave'); b.disabled=false; b.classList.remove('hide'); b.textContent=t('ad_save');
+  if(alan.indexOf('raw_coord')>=0) rvCoordStart(true);
+  document.getElementById('secRev').classList.add('hide'); document.getElementById('revForm').classList.remove('hide');
+}
+async function adFeasKaydet(btn){
+  var d={}; [].forEach.call(document.querySelectorAll('#revFields [data-rk]'),function(i){ d[i.getAttribute('data-rk')]=i.value.trim(); });
+  if('raw_coord' in d&&d.raw_coord!==AD.coord.trim()){      // koordinat değişti → mesafe kuralı geçerli
+    var c=parseCoordJS(d.raw_coord);
+    if(!c){ msAc('ms_badcoord_t','<p>'+esc(t('ms_badcoord'))+'</p>'); return; }
+    await wellsHazirla(); if(!mesafeUygun(c[0],c[1])) return;
+    var n=fzNearestWell(c[0],c[1]); d.lat=c[0]; d.lon=c[1]; d.dist_well_text=mesafeYaz(n.d)+' ('+t('fz_well')+' '+n.w[2]+')';
+  } else if(AD.tur==='feas'){ var e=parseCoordJS(d.raw_coord); if(e){ d.lat=e[0]; d.lon=e[1]; } }
+  if(!adOnline()) return;
+  btn.disabled=true; var h=await adRpc('beaver_admin_edit',{p_kind:AD.tur,p_id:AD.id,p_data:d,p_seen:AD.seen}); btn.disabled=false;
+  if(h){ show('revFormMsg',adHata(h),false); return; }
+  show('revFormMsg',t('ad_saved'),true); btn.disabled=true; await loadRevisions(); setTimeout(closeRevision,900);
+}
+async function adRespKaydet(){
+  var d=collectFields(), miss=editingResp.status==='draft'?null:validateRequired(d), b=document.getElementById('btnAdSave');
+  if(miss){ show('respFormMsg','Zorunlu alan boş: '+miss,false); return; }
+  if(!adOnline()) return;
+  var ilk=editingResp.data||{}; Object.keys(d).forEach(function(k){ if(ilk[k]===undefined&&(d[k]===''||(Array.isArray(d[k])&&!d[k].length))) delete d[k]; });
+  OTTER_FORM.fields.forEach(function(f){ var v=ilk[f.id]; if((f.type==='dropdown'||f.type==='radio')&&d[f.id]===''&&v&&(f.options||[]).indexOf(v)<0) delete d[f.id]; });   // listede olmayan eski değer silinmesin
+  b.disabled=true; var h=await adRpc('beaver_admin_edit',{p_kind:'response',p_id:editingResp.id,p_data:d,p_seen:editingResp.updated_at}); b.disabled=false;
+  if(h){ show('respFormMsg',adHata(h),false); return; }
+  show('respFormMsg',t(editingResp.status==='draft'?'msg_draft_saved':'ad_saved'),true); await loadResponses(); setTimeout(closeResponse,900);
+}
+function adSil(tur,id){
+  var r=adKayit(tur,id); if(!r||!adOnline()) return;
+  var ad=tur==='response'?t('k_wellid')+': '+(firstVal(r.data,['fnv07eqsz'])||t('id_none')):tur==='feas'?'Saha Fizibilite:'+id:r.feas_id;
+  msAc('ad_del_q','<p><strong>'+esc(ad)+'</strong> · '+esc(r.owner_username||r.assigned_username||'')+'</p><p>'+esc(t('ad_del_info'))+'</p><div id="adMsg" class="msg"></div><button class="btn" id="adOk" style="width:100%;background:var(--err);color:#fff;border-color:var(--err)">'+esc(t('ad_del'))+'</button>');
+  document.getElementById('msBtn').textContent=t('ad_cancel');
+  document.getElementById('adOk').onclick=async function(){
+    this.disabled=true; var h=await adRpc('beaver_admin_delete',{p_kind:tur,p_id:id});
+    if(h){ this.disabled=false; show('adMsg',adHata(h),false); return; }
+    msKapat(); await adYenile(tur); show('globalMsg',t('ad_deleted'),true);
+  };
+}
 function renderResponses(){
   renderHome();
   kimDoldur();
@@ -1371,7 +1431,7 @@ function renderResponses(){
     var when=(r.created_at||'').slice(0,10);
     return '<div class="card"><div class="row"><div><b>'+esc(t('k_wellid'))+': '+esc(id)+'</b><div class="muted">'+esc(when)+(benim(r)?'':' · '+esc(t('who_sent'))+': '+esc(r.owner_username))+'</div></div>'+
       '<div class="row" style="gap:8px;">'+statusPill(r)+
-      '<button class="btn ghost sm" onclick="openResponse('+r.id+')">'+((r.locked||r.status==='deleted'||!benim(r))?esc(t('btn_view')):esc(t('btn_edit')))+'</button></div></div></div>';
+      (adminMi()&&r.status!=='deleted'?'':'<button class="btn ghost sm" onclick="openResponse('+r.id+')">'+((r.locked||r.status==='deleted'||!benim(r))?esc(t('btn_view')):esc(t('btn_edit')))+'</button>')+'</div></div>'+adBtn('response',r.id,adminMi()&&r.status!=='deleted')+'</div>';
   }).join('');
 }
 function firstVal(data,keys){ if(!data) return ''; for(var i=0;i<keys.length;i++){ if(data[keys[i]]!=null&&data[keys[i]]!=='') return data[keys[i]]; } return ''; }
@@ -1404,16 +1464,19 @@ function openResponse(id, prefill){
   editingResp = (id==null)?null:RESP.filter(function(x){return x.id===id;})[0];
   var isDeleted = editingResp && editingResp.status==='deleted';
   var baska = editingResp && !benim(editingResp);          // Yönetici/Admin: başkasının kaydı salt-okunur
-  var locked = editingResp && (editingResp.locked || isDeleted || baska);
+  var admin = editingResp && adminMi() && !isDeleted && !(benim(editingResp)&&editingResp.status==='draft');   // kendi taslağı normal akışta
+  var locked = editingResp && !admin && (editingResp.locked || isDeleted || baska);
   document.getElementById('respFormTitle').textContent = id==null?t('resp_new'):(t('resp_title_num')+id);
   var note=document.getElementById('respLockNote');
-  note.textContent = baska ? t('other_note') : isDeleted ? t('resp_deleted_note') : t('resp_locked_note');
-  note.classList.toggle('hide',!locked);
+  note.textContent = admin ? adNot(editingResp) : baska ? t('other_note') : isDeleted ? t('resp_deleted_note') : t('resp_locked_note');
+  note.classList.toggle('hide',!locked&&!admin);
+  ['btnSaveDraft','btnSubmit'].forEach(function(b){ document.getElementById(b).classList.toggle('hide',!!admin); });
+  document.getElementById('btnAdSave').classList.toggle('hide',!admin);
   document.getElementById('respFormActions').classList.toggle('hide',!!locked);
   hideMsg('respFormMsg');
   var data = editingResp ? editingResp.data : autoFillDefaults(prefill||{});  // yeni yanıtta kuyu bilgisi + oto alanlar
   // Revize: yalnız işaretli alanlar düzenlenebilir + not banner'ı
-  var rev = (editingResp && editingResp.status==='revision' && data && data._revise) ? data._revise : null;
+  var rev = (!admin && editingResp && editingResp.status==='revision' && data && data._revise) ? data._revise : null;
   var rbanner=document.getElementById('respReviseNote');
   if(rev){
     var labels=(rev.fields||[]).map(function(fid){ var f=OTTER_FORM.fields.filter(function(x){return x.id===fid;})[0]; return f?flabel(f):fid; });
@@ -1422,7 +1485,7 @@ function openResponse(id, prefill){
   } else { rbanner.classList.add('hide'); }
   renderFields(data||{}, locked, rev?(rev.fields||[]):null);
   var locEl=document.getElementById('respLocNote'); if(locEl) locEl.classList.add('hide');
-  if(!locked) ensureLocationOn('respLocNote');     // Denetim formu doldurulurken konum açık mı?
+  if(!locked&&!admin) ensureLocationOn('respLocNote');     // Denetim formu doldurulurken konum açık mı?
   document.getElementById('secResp').classList.add('hide');
   document.getElementById('respForm').classList.remove('hide');
 }
@@ -1544,7 +1607,7 @@ document.getElementById('btnSubmit').onclick=function(){saveResponse(true);};
 var FEAS=[], FEAS_FILTER={src:{},cat:{}};                   // FEAS: bu hesabın gönderdiği fizibiliteler
 async function loadSentFeas(){
   try{
-    FEAS=await tumSatirlar('field_feasibility','id,owner_uid,owner_username,raw_coord,country,city,village,status,created_at'); try{localStorage.setItem('otter_feas_cache',JSON.stringify(FEAS));}catch(e){}
+    FEAS=await tumSatirlar('field_feasibility','id,owner_uid,owner_username,raw_coord,country,city,town,village,population,households,beneficiaries,land_owner,notes,status,created_at,updated_at'); try{localStorage.setItem('otter_feas_cache',JSON.stringify(FEAS));}catch(e){}
   }catch(e){ try{ FEAS=JSON.parse(localStorage.getItem('otter_feas_cache')||'[]')||[]; }catch(_){ FEAS=[]; } }
 }
 async function loadRevisions(){
@@ -1570,7 +1633,7 @@ function feasItems(){
 function feasCat(x){
   if(x.queued) return 'pending';
   if(x.sent&&x.sent.status==='deleted') return 'deleted';
-  var s=x.rev?x.rev.status:x.sent.status;
+  var s=x.rev&&!(x.sent&&x.rev.status==='closed')?x.rev.status:x.sent.status;
   return s==='assigned'||s==='revision'?'revision':(s==='approved'||s==='rejected'||s==='deleted'?s:'pending');
 }
 function feasPill(x,c){
@@ -1582,14 +1645,15 @@ function toggleFeas(btn,grup,k){
   btn.classList.toggle('active',!!f[k]); renderRevisions();
 }
 function feasCardHTML(x){
-  var s=x.sent||{}, r=x.rev, rv=r?Object.assign({},r.current,r.status==='assigned'?{}:r.revised):{};
+  var s=x.sent||{}, r=x.rev, rv=r&&r.status!=='closed'?Object.assign({},r.current,r.status==='assigned'?{}:r.revised):{};
   var coord=rv.raw_coord||s.raw_coord||'', yer=[rv.country||s.country,rv.city||s.city,rv.village||s.village].filter(Boolean).join(' · ');
   var kaynak=[x.sent?(benim(s)?t('fs_sent'):t('who_sent')+': '+s.owner_username):'',r?(benim(r)?t('fs_assigned'):t('who_assigned')+': '+r.assigned_username):''].filter(Boolean).join(' + '), c=feasCat(x);
   return '<div class="card"><div class="row"><div style="min-width:0;"><b>'+esc(x.id)+'</b><div class="muted">'+esc((x.created_at||'').slice(0,10))+' · '+esc(kaynak)+'</div>'+
     (yer?'<div class="muted">'+esc(yer)+'</div>':'')+(coord?'<div class="muted">📍 '+esc(coord)+'</div>':'')+
     (r?'<div class="muted">'+esc(t('rev_fields_label'))+': '+esc((r.fields||[]).map(function(k){return REVISABLE_LABELS[k]||k;}).join(', '))+'</div>':'')+'</div>'+
     '<div class="row" style="gap:8px;">'+feasPill(x,c)+
-    (r&&!x.queued?'<button class="btn ghost sm" onclick="openRevision('+r.id+')">'+esc(t(r.status==='assigned'&&benim(r)?'btn_revise':'btn_view'))+'</button>':'')+'</div></div></div>';
+    (r&&!x.queued&&!(adminMi()&&c!=='deleted'&&!(r.status==='assigned'&&benim(r)))?'<button class="btn ghost sm" onclick="openRevision('+r.id+')">'+esc(t(r.status==='assigned'&&benim(r)?'btn_revise':'btn_view'))+'</button>':'')+'</div></div>'+
+    adBtn(x.sent?'feas':'rev',x.sent?s.id:(r||{}).id,adminMi()&&!x.queued&&c!=='deleted')+'</div>';
 }
 function renderRevisions(){
   renderHome(); kimDoldur();
@@ -1600,6 +1664,7 @@ function renderRevisions(){
 }
 function openRevision(id){
   editingRev=REV.filter(function(x){return x.id===id;})[0]; if(!editingRev) return;
+  AD=null; document.getElementById('btnRevSave').textContent=t('rev_submit');
   document.getElementById('revFormTitle').textContent=t('m_rev')+': '+editingRev.feas_id;
   document.getElementById('revNote').textContent=editingRev.note?(t('note_word')+': '+editingRev.note):'';
   hideMsg('revFormMsg');
@@ -1619,12 +1684,13 @@ function openRevision(id){
 // Koordinat revizesi: canlı konum + yazılan koordinatın en yakın kuyuya mesafesi
 var _rvWatch=null, _rvFix=null;
 function rvCoordInput(){ return document.querySelector('#revFields [data-rk="raw_coord"]'); }
-function rvCoordStart(){
+function rvCoordStart(gpssiz){              // gpssiz: Admin masa başında düzenler → yalnız mesafe gösterilir
   var inp=rvCoordInput(); if(!inp) return;
   inp.insertAdjacentHTML('afterend','<div id="rvDist" class="muted" style="margin:6px 0;font-size:13px;"></div><div class="row" style="margin:6px 0 10px;gap:8px;"><span id="rvGps" class="muted" style="font-size:13px;">'+esc(t('fz_gps_start'))+'</span><button type="button" class="btn ghost sm hide" id="rvUse">'+esc(t('rv_use'))+'</button></div>');
   inp.oninput=rvDist; rvDist(); wellsHazirla().then(rvDist);
   document.getElementById('rvUse').onclick=function(){ if(_rvFix&&!inp.disabled){ inp.value=_rvFix.lat.toFixed(6)+', '+_rvFix.lon.toFixed(6); rvDist(); } };
   rvStopGPS();
+  if(gpssiz){ document.getElementById('rvGps').textContent=''; return; }
   if(!navigator.geolocation){ document.getElementById('rvGps').textContent=t('fz_no_gps'); return; }
   _rvWatch=navigator.geolocation.watchPosition(function(p){
     var g=document.getElementById('rvGps'); if(!g) return;
@@ -1640,8 +1706,9 @@ function rvDist(){
   el.textContent=!c?(inp.value.trim()?t('ms_badcoord_t'):''):(n?(ihlal?tf('fz_warn',{m:Math.floor(n.d)}):tf('ms_okdist',{w:n.w[2],d:mesafeYaz(n.d)})):t(ME.role==='partner'?'fz_otter_check':'well_no_data'));
   el.style.color=ihlal||(!c&&inp.value.trim())?'var(--err)':'';
 }
-function closeRevision(){ rvStopGPS(); document.getElementById('revForm').classList.add('hide'); document.getElementById('secRev').classList.remove('hide'); }
+function closeRevision(){ AD=null; rvStopGPS(); document.getElementById('revForm').classList.add('hide'); document.getElementById('secRev').classList.remove('hide'); }
 document.getElementById('btnRevSave').onclick=async function(){
+  if(AD){ adFeasKaydet(this); return; }
   var revised={};
   var inputs=[].slice.call(document.querySelectorAll('#revFields [data-rk]'));
   inputs.forEach(function(i){revised[i.getAttribute('data-rk')]=i.value;});
@@ -1780,7 +1847,7 @@ function wellsHazirla(){                     // kuyu listesini yükle; çevrimi�
   return _wellsJob;
 }
 function mesafeYaz(d){ return d<1000?(Math.floor(d)+' m'):((d/1000).toFixed(2)+' km'); }
-function msAc(baslik,html){ document.getElementById('msTitle').textContent='⚠ '+t(baslik); document.getElementById('msBody').innerHTML=html; document.getElementById('msOverlay').style.display='flex'; }
+function msAc(baslik,html){ document.getElementById('msBtn').textContent=t('ms_ok'); document.getElementById('msTitle').textContent='⚠ '+t(baslik); document.getElementById('msBody').innerHTML=html; document.getElementById('msOverlay').style.display='flex'; }
 function msKapat(){ document.getElementById('msOverlay').style.display='none'; }
 function msIhlal(n){ msAc('ms_title','<p>'+esc(tf('ms_body',{m:Math.floor(n.d),e:FZ_WARN_M}))+'</p><p><strong>'+esc(String(n.w[2]))+'</strong> '+esc(n.w[3]||'')+'</p><p>'+esc(t('ms_block'))+'</p>'); }
 function mesafeUygun(lat,lon){               // false → uyarı gösterildi, kaydetme

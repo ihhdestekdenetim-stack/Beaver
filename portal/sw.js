@@ -3,7 +3,7 @@
  * Supabase REST/Auth istekleri ASLA önbeklenmez (dinamik + kimlik) → doğrudan ağa gider;
  * çevrimdışı yazmalar uygulamadaki localStorage kuyruğuyla yönetilir.
  */
-var VERSION = "otter-portal-v66";
+var VERSION = "otter-portal-v67";
 var TILES = "otter-tiles";
 var SB_CDN = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";
 // supabase-js artık YERELDE barınıyor (supabase.min.js) → hiçbir runtime CDN bağımlılığı yok.
@@ -34,13 +34,26 @@ self.addEventListener("install", function (e) {
   );
 });
 
+// 2026-12: 80 kuyunun fotoğrafı bulutta bozuktu, düzeltildi. Yalnız bunların eski kopyası silinir
+// (diğer fotoğraflar çevrimdışı kullanım için telefonda kalır).
+function bozukGorselTemizle() {
+  return caches.open("otter-well-images").then(function (c) {
+    return c.keys().then(function (reqs) {
+      return Promise.all(reqs.map(function (r) {
+        var m = /\/well-images\/(\d+)\//.exec(r.url), n = m ? +m[1] : 0;
+        if ((n >= 14858 && n <= 14867) || (n >= 14879 && n <= 14918) || (n >= 14954 && n <= 14983)) return c.delete(r);
+      }));
+    });
+  }).catch(function () {});
+}
+
 self.addEventListener("activate", function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.map(function (k) {
         if (k.indexOf("otter-portal-") === 0 && k !== VERSION) return caches.delete(k);
       }));
-    }).then(function () { return self.clients.claim(); })
+    }).then(bozukGorselTemizle).then(function () { return self.clients.claim(); })
   );
 });
 
