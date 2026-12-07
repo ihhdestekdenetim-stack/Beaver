@@ -54,6 +54,14 @@ header{display:flex;align-items:center;justify-content:space-between;padding:14p
 .hm-k{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:9px 10px;text-align:left;font-family:inherit;color:var(--text);cursor:pointer;}
 .hm-kpis.two{grid-template-columns:repeat(2,1fr);}
 .hm-new{display:block;width:100%;padding:15px;font-size:16px;border-radius:14px;}
+.hm-new2{display:flex;gap:8px;}
+.hm-new2 .hm-new{flex:1;min-width:0;padding:15px 6px;font-size:15px;}
+.ms-ov{position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;padding:20px;}
+.ms-box{background:var(--card);border:2px solid var(--err);border-radius:14px;padding:18px;max-width:360px;width:100%;}
+.ms-box b{display:block;color:var(--err);font-size:17px;margin-bottom:8px;}
+.ms-box p{margin:0 0 8px;font-size:14px;line-height:1.5;color:var(--text);}
+.near-c{cursor:pointer;min-width:0;}
+.near-c .muted{font-size:12px;}
 .hm-row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:6px;color:var(--text);font-family:inherit;font-size:13.5px;cursor:pointer;}
 .hm-row small{display:block;font-size:12px;color:var(--muted);margin-top:2px;}
 .hm-row i{font-style:normal;color:var(--muted);}
@@ -125,8 +133,8 @@ table.dt input[type=checkbox]{width:18px;height:18px;}
 .mapsearch .btn{flex:0 0 auto;}
 /* Mobil: filtre baloncukları tek satırda iki eşit buton */
 @media(max-width:560px){
-  #respFilters{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-  #respFilters .chip{width:100%;text-align:center;padding:9px 6px;}
+  #respFilters,#feasFilters{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  #respFilters .chip,#feasFilters .chip{width:100%;text-align:center;padding:9px 6px;}
   .mapfilt{grid-template-columns:1fr 1fr;}
 }
 .country-label{background:transparent;border:none;box-shadow:none;color:#fff;font-weight:700;font-size:11px;text-shadow:0 0 3px #000,0 0 3px #000;padding:0;pointer-events:none;}
@@ -423,6 +431,14 @@ table.dt input[type=checkbox]{width:18px;height:18px;}
         <div class="muted" id="revCount"></div>
         <button class="btn" onclick="openFeas()" data-i18n="new_feas">+ Yeni Fizibilite</button>
       </div>
+      <div class="chips" id="feasFilters" style="margin-bottom:12px;">
+        <button class="chip" onclick="toggleFeas(this,'src','sent')" data-i18n="fs_sent">Gönderdiğim</button>
+        <button class="chip" onclick="toggleFeas(this,'src','assigned')" data-i18n="fs_assigned">Bana Atanan</button>
+        <button class="chip" onclick="toggleFeas(this,'cat','approved')" data-i18n="f_approved">Onaylandı</button>
+        <button class="chip" onclick="toggleFeas(this,'cat','rejected')" data-i18n="fs_rejected">Onaylanmadı</button>
+        <button class="chip" onclick="toggleFeas(this,'cat','pending')" data-i18n="f_pending">Onay Bekliyor</button>
+        <button class="chip" onclick="toggleFeas(this,'cat','revision')" data-i18n="f_revision">Revize</button>
+      </div>
       <div id="revList"></div>
     </section>
 
@@ -590,6 +606,10 @@ table.dt input[type=checkbox]{width:18px;height:18px;}
   </div>
 </div>
 
+<!-- Mesafe ihlali / koordinat uyarısı (display JS ile açılır) -->
+<div id="msOverlay" class="ms-ov" role="alertdialog" aria-labelledby="msTitle"><div class="ms-box"><b id="msTitle"></b><div id="msBody"></div>
+  <button class="btn" style="width:100%;margin-top:6px;" onclick="msKapat()" data-i18n="ms_ok">Tamam</button></div></div>
+
 <script src="supabase.min.js?v=4"></script>
 <script src="leaflet.js?v=4"></script>
 <script src="markercluster.js?v=4"></script>
@@ -609,11 +629,14 @@ var LANGS = ['tr','en','fr'];
 var LANG = (function(){ try{ var l=localStorage.getItem('otter_lang'); return LANGS.indexOf(l)>=0?l:'tr'; }catch(e){ return 'tr'; } })();
 var I18N = {
   tr:{
+    hm_new_feas:"Yeni Fizibilite", fs_sent:'Gönderdiğim', fs_assigned:'Bana Atanan', fs_rejected:'Onaylanmadı', fs_queue:'Gönderilmeyi Bekliyor', fs_count:'fizibilite', fs_empty:'Henüz fizibilite yok.', fs_empty_filter:'Bu filtrede fizibilite yok.',
+    ms_title:'Mesafe ihlali', ms_body:'En yakın su kuyusu {m} m uzakta. Yeni kuyu ile mevcut kuyu arasında en az {e} m olmalı.', ms_block:'Bu konumla kayıt alınmaz.', ms_ok:'Tamam', ms_nodata_t:'Mesafe ölçülemedi', ms_nodata:'Kuyu listesi bu cihazda yok. İnternete bağlanıp GPS ekranında "Kuyuları Güncelle"ye basın, sonra tekrar gönderin.', ms_badcoord_t:'Koordinat okunamadı', ms_badcoord:'Koordinatı "9.123456, 2.567890" biçiminde yazın ya da canlı konumu kullanın.', ms_okdist:'En yakın kuyu: {w} · {d}',
+    rv_use:'Bu konumu kullan', near_title:'En yakın 3 su kuyusu', near_wait:'Konum alınıyor…', near_fail:'Konum alınamadı. Cihaz konumunu açıp "Konumumu Bul"a basın.',
     login_sub:'Kullanıcı adı ve şifrenizle giriş yapın', username:'Kullanıcı adı', password:'Şifre',
     sign_in:'Giriş Yap', login_need:'Kullanıcı adı ve şifre gerekli.', login_fail:'Giriş başarısız: kullanıcı adı veya şifre hatalı.',
     my_account:'Profil', home:'Ana Ekran', net_online:'Çevrimiçi', net_offline:'Çevrimdışı', net_waiting:'bekliyor', select_opt:'— seçin —',
     m_resp:'Denetim', m_resp_sub:'Yanıtlar', m_rev:'Fizibilite', m_rev_sub:'Yeni / Revizyon',
-    m_map:'GPS', m_map_sub:'Harita', m_vakif:'Vakıf Eser', m_vakif_sub:'Bilgi Kartı', m_report:'Rapor', m_report_sub:'Panel', role:'Rol', role_field:'Saha Kullanıcısı', role_partner:'Partner', role_baskan_yardimcisi:'Başkan Yardımcısı', hm_sent:'Gönderdiğim', hm_rev:'Revize', hm_wait:'Bekleyen', hm_mods:'Modüller', hm_wells:'kuyu', hm_new:"Yeni denetim", hm_fix:"Düzeltmem gerekenler", hm_fix_none:"Düzeltme bekleyen kayıt yok.", hm_my_wells:"Kuyularımın denetimi", hm_working:"Çalışıyor", hm_broken:"Çalışmıyor", hm_fixed:"Tamir edilen", hm_repair:"Tamir bekleyen kuyularım", hm_repair_none:"Tamir bekleyen kuyu yok.", hm_more:"ve {n} kuyu daha", hm_feas:"Fizibilite taleplerim", hm_approved:"Onaylanan", hm_rev_asked:"Revize istenen", hm_general:"Genel denetim durumu", hm_done:"Tamamlanan kuyu", hm_ongoing:"Devam eden", hm_prio:"Öncelikli ülkeler", hm_prio_none:"Tüm ülkeler yolunda.", hm_wait_data:"Veriler henüz hazırlanmadı.", hm_no_target:"Bu dönemde denetlenecek kuyu yok.", hm_ok:"Yolunda", hm_warn:"Dikkat", hm_risk:"Riskli", hm_my_report:"Denetim Raporum", fz_otter_check:"Mesafe OTTER'da kontrol edilecek", partner_org:"Partner kurumu",
+    m_map:'GPS', m_map_sub:'Harita', m_vakif:'Vakıf Eser', m_vakif_sub:'Bilgi Kartı', m_report:'Rapor', m_report_sub:'Panel', role:'Rol', role_field:'Saha Kullanıcısı', role_partner:'Partner', role_baskan_yardimcisi:'Başkan Yardımcısı', hm_sent:'Gönderdiğim', hm_rev:'Revize', hm_wait:'Bekleyen', hm_mods:'Modüller', hm_wells:'kuyu', hm_new:"Yeni Denetim", hm_my_wells:"Kuyularımın denetimi", hm_working:"Çalışıyor", hm_broken:"Çalışmıyor", hm_fixed:"Tamir edilen", hm_repair:"Tamir bekleyen kuyularım", hm_repair_none:"Tamir bekleyen kuyu yok.", hm_more:"ve {n} kuyu daha", hm_feas:"Fizibilite taleplerim", hm_approved:"Onaylanan", hm_rev_asked:"Revize istenen", hm_general:"Genel denetim durumu", hm_done:"Tamamlanan kuyu", hm_ongoing:"Devam eden", hm_prio:"Öncelikli ülkeler", hm_prio_none:"Tüm ülkeler yolunda.", hm_wait_data:"Veriler henüz hazırlanmadı.", hm_no_target:"Bu dönemde denetlenecek kuyu yok.", hm_ok:"Yolunda", hm_warn:"Dikkat", hm_risk:"Riskli", hm_my_report:"Denetim Raporum", fz_otter_check:"Mesafe OTTER'da kontrol edilecek", partner_org:"Partner kurumu",
     acct_info:'Hesap Bilgileri', display_name:'Görünen Ad', email:'E-posta', created:'Oluşturulma', last_login:'Son Giriş',
     language:'Dil', change_pass:'Şifre Değiştir', change_pass_hint:'Yeni şifreni belirle (en az 6 karakter). Değiştirmek için internet gerekir.',
     new_pass:'Yeni Şifre', new_pass2:'Yeni Şifre (tekrar)', update_pass:'Şifreyi Güncelle',
@@ -645,7 +668,7 @@ var I18N = {
     rp_deleted:'Silindi', rp_revision:'Revize', rp_locked:'Onaylandı (kilitli)', rp_submitted:'Onay bekliyor', rp_draft:'Taslak',
     resp_count_word:'yanıt', resp_empty:'Henüz yanıt yok. "+ Yeni Yanıt" ile ekleyin.', resp_empty_filter:'Seçili filtrede yanıt yok.',
     btn_view:'Görüntüle', btn_edit:'Düzenle', id_none:'(ID yok)',
-    rev_count_word:'atama', rev_empty:'Size atanan revizyon yok.', rev_sent:'Gönderildi', rev_pending:'Bekliyor', btn_revise:'Revize Et', btn_view_edit:'Görüntüle/Düzenle',
+    rev_count_word:'atama', rev_sent:'Gönderildi', rev_pending:'Bekliyor', btn_revise:'Revize Et', btn_view_edit:'Görüntüle/Düzenle',
     msg_saved_offline:'Çevrimdışı kaydedildi — internet gelince gönderilecek.', msg_submitted:'Gönderildi, admin onayına düştü.', msg_draft_saved:'Taslak kaydedildi.', msg_save_fail:'Kaydedilemedi: ',
     loc_checking:'📍 Konum kontrol ediliyor…', loc_denied:'Konum izni KAPALI — lütfen cihaz/tarayıcı konumunu açın (doğru konum için gerekli).', loc_unavail:'Konum alınamıyor — cihaz konumunu (GPS) açın.',
     feas_submitted:'Gönderildi — Fizibilite Kontrolü\'ne düşecek.', feas_need_loc:'Konum alınamadı — GPS açık mı? Koordinat zorunlu.', well_no_data:'(kuyu verisi yok)',
@@ -653,7 +676,7 @@ var I18N = {
     resp_title_num:'Yanıt #', resp_deleted_note:'Bu yanıt OTTER tarafında silindi; artık düzenlenemez.', revise_req:'Revize isteniyor.', revise_only:'Yalnız şu alanları düzeltip tekrar "Gönder":', note_word:'Not',
     rev_fields_label:'Alanlar', send_fail:'Gönderilemedi: ', msg_saved_offline_locked:'Çevrimdışı kaydedildi — internet gelince gönderilecek. Form kilitlendi.', rev_submitted_locked:'Revize gönderildi ve kilitlendi; artık düzenlenemez.',
     fz_no_gps:'📍 Cihaz GPS desteklemiyor.', fz_loc_fail:'📍 Konum alınamıyor: {e} — cihaz konumunu açın.', fz_live_loc:'📍 Canlı konum: {c} (±{a} m)',
-    fz_warn:'⚠ UYARI: En yakın su kuyusu yalnız {m} m uzakta (400 m’den yakın). Bu konum uygun olmayabilir.', fz_confirm:'En yakın su kuyusu yalnız {m} m uzakta (400 m’den yakın). Yine de onaylıyor musunuz?', fz_well:'Kuyu',
+    fz_warn:'⚠ UYARI: En yakın su kuyusu yalnız {m} m uzakta (400 m’den yakın). Bu konum uygun olmayabilir.', fz_well:'Kuyu',
     loc_no_gps:'Cihaz konum (GPS) desteklemiyor — konum doğrulaması yapılamayacak.',
     dl_wells_loading:'Kuyular yükleniyor…', dl_wells_fail_online:'Kuyular yüklenemedi. "⟳ Kuyuları Yükle" ile tekrar deneyin.', dl_wells_fail_offline:'Çevrimdışısınız. İnternete bağlanıp "⟳ Kuyuları Yükle" deneyin.', dl_wells_countries:'{w} kuyu · {c} ülke yüklendi',
     wells_no_data:'Kuyu verisi yok — çevrimiçiyken "Kuyuları Güncelle".', near_empty:'Yakında kuyu yok.', confirm_btn:'Teyit Et', updating:'Güncelleniyor…', wells_updated:'Kuyular güncellendi.', wells_update_fail:'Güncellenemedi (çevrimdışı).',
@@ -673,11 +696,14 @@ var I18N = {
     i_rating:'Durum ve Verim Değerlendirmesi', i_component:'Bileşen', i_note:'Denetçi Açıklaması'
   },
   en:{
+    hm_new_feas:"New Feasibility", fs_sent:'Sent by me', fs_assigned:'Assigned to me', fs_rejected:'Not Approved', fs_queue:'Waiting to send', fs_count:'feasibilities', fs_empty:'No feasibilities yet.', fs_empty_filter:'No feasibilities match this filter.',
+    ms_title:'Too close to a well', ms_body:'The nearest well is {m} m away. A new well must be at least {e} m from existing wells.', ms_block:'This location cannot be saved.', ms_ok:'OK', ms_nodata_t:'Distance not measured', ms_nodata:'The well list is not on this device. Go online, tap "Update Wells" on the GPS screen, then submit again.', ms_badcoord_t:'Coordinate not readable', ms_badcoord:'Enter the coordinate as "9.123456, 2.567890" or use the live location.', ms_okdist:'Nearest well: {w} · {d}',
+    rv_use:'Use this location', near_title:'Nearest 3 wells', near_wait:'Getting location…', near_fail:'Location unavailable. Turn on device location and tap "Find My Location".',
     login_sub:'Sign in with your username and password', username:'Username', password:'Password',
     sign_in:'Sign in', login_need:'Username and password are required.', login_fail:'Login failed: wrong username or password.',
     my_account:'Profile', home:'Home', net_online:'Online', net_offline:'Offline', net_waiting:'pending', select_opt:'— select —',
     m_resp:'Inspection', m_resp_sub:'Responses', m_rev:'Feasibility', m_rev_sub:'New / Revision',
-    m_map:'GPS', m_map_sub:'Map', m_vakif:'Vakıf Eser', m_vakif_sub:'Info Card', m_report:'Report', m_report_sub:'Dashboard', role:'Role', role_field:'Field User', role_partner:'Partner', role_baskan_yardimcisi:'Vice President', hm_sent:'Sent', hm_rev:'Revision', hm_wait:'Pending', hm_mods:'Modules', hm_wells:'wells', hm_new:"New inspection", hm_fix:"Needs my correction", hm_fix_none:"Nothing to correct.", hm_my_wells:"Inspection of my wells", hm_working:"Working", hm_broken:"Not working", hm_fixed:"Repaired", hm_repair:"My wells awaiting repair", hm_repair_none:"No wells awaiting repair.", hm_more:"and {n} more wells", hm_feas:"My feasibility requests", hm_approved:"Approved", hm_rev_asked:"Revision requested", hm_general:"Overall inspection status", hm_done:"Completed wells", hm_ongoing:"In progress", hm_prio:"Priority countries", hm_prio_none:"All countries are on track.", hm_wait_data:"Data is not ready yet.", hm_no_target:"No wells to inspect in this period.", hm_ok:"On track", hm_warn:"Attention", hm_risk:"At risk", hm_my_report:"My Inspection Report", fz_otter_check:"Distance will be checked in OTTER", partner_org:"Partner organization",
+    m_map:'GPS', m_map_sub:'Map', m_vakif:'Vakıf Eser', m_vakif_sub:'Info Card', m_report:'Report', m_report_sub:'Dashboard', role:'Role', role_field:'Field User', role_partner:'Partner', role_baskan_yardimcisi:'Vice President', hm_sent:'Sent', hm_rev:'Revision', hm_wait:'Pending', hm_mods:'Modules', hm_wells:'wells', hm_new:"New Inspection", hm_my_wells:"Inspection of my wells", hm_working:"Working", hm_broken:"Not working", hm_fixed:"Repaired", hm_repair:"My wells awaiting repair", hm_repair_none:"No wells awaiting repair.", hm_more:"and {n} more wells", hm_feas:"My feasibility requests", hm_approved:"Approved", hm_rev_asked:"Revision requested", hm_general:"Overall inspection status", hm_done:"Completed wells", hm_ongoing:"In progress", hm_prio:"Priority countries", hm_prio_none:"All countries are on track.", hm_wait_data:"Data is not ready yet.", hm_no_target:"No wells to inspect in this period.", hm_ok:"On track", hm_warn:"Attention", hm_risk:"At risk", hm_my_report:"My Inspection Report", fz_otter_check:"Distance will be checked in OTTER", partner_org:"Partner organization",
     acct_info:'Account Information', display_name:'Display Name', email:'Email', created:'Created', last_login:'Last Sign-in',
     language:'Language', change_pass:'Change Password', change_pass_hint:'Set a new password (at least 6 characters). Internet is required to change it.',
     new_pass:'New Password', new_pass2:'New Password (again)', update_pass:'Update Password',
@@ -709,7 +735,7 @@ var I18N = {
     rp_deleted:'Deleted', rp_revision:'Revision', rp_locked:'Approved (locked)', rp_submitted:'Pending approval', rp_draft:'Draft',
     resp_count_word:'responses', resp_empty:'No responses yet. Add one with "+ New Response".', resp_empty_filter:'No responses in the selected filter.',
     btn_view:'View', btn_edit:'Edit', id_none:'(no ID)',
-    rev_count_word:'assignments', rev_empty:'No revisions assigned to you.', rev_sent:'Sent', rev_pending:'Pending', btn_revise:'Revise', btn_view_edit:'View/Edit',
+    rev_count_word:'assignments', rev_sent:'Sent', rev_pending:'Pending', btn_revise:'Revise', btn_view_edit:'View/Edit',
     msg_saved_offline:'Saved offline — will be sent when internet returns.', msg_submitted:'Sent, awaiting admin approval.', msg_draft_saved:'Draft saved.', msg_save_fail:'Could not save: ',
     loc_checking:'📍 Checking location…', loc_denied:'Location permission is OFF — please enable device/browser location (required for accurate position).', loc_unavail:'Cannot get location — enable device location (GPS).',
     feas_submitted:'Sent — will go to the Feasibility Check.', feas_need_loc:'Location unavailable — is GPS on? Coordinate is required.', well_no_data:'(no well data)',
@@ -717,7 +743,7 @@ var I18N = {
     resp_title_num:'Response #', resp_deleted_note:'This response was deleted on the OTTER side; it can no longer be edited.', revise_req:'Revision requested.', revise_only:'Fix only these fields and "Submit" again:', note_word:'Note',
     rev_fields_label:'Fields', send_fail:'Could not send: ', msg_saved_offline_locked:'Saved offline — will be sent when internet returns. Form locked.', rev_submitted_locked:'Revision sent and locked; it can no longer be edited.',
     fz_no_gps:'📍 Device does not support GPS.', fz_loc_fail:'📍 Cannot get location: {e} — enable device location.', fz_live_loc:'📍 Live location: {c} (±{a} m)',
-    fz_warn:'⚠ WARNING: The nearest well is only {m} m away (closer than 400 m). This location may not be suitable.', fz_confirm:'The nearest well is only {m} m away (closer than 400 m). Do you still confirm?', fz_well:'Well',
+    fz_warn:'⚠ WARNING: The nearest well is only {m} m away (closer than 400 m). This location may not be suitable.', fz_well:'Well',
     loc_no_gps:'Device does not support location (GPS) — location verification unavailable.',
     dl_wells_loading:'Loading wells…', dl_wells_fail_online:'Could not load wells. Try again with "⟳ Load Wells".', dl_wells_fail_offline:'You are offline. Connect to the internet and try "⟳ Load Wells".', dl_wells_countries:'{w} wells · {c} countries loaded',
     wells_no_data:'No well data — press "Refresh Wells" while online.', near_empty:'No wells nearby.', confirm_btn:'Confirm', updating:'Updating…', wells_updated:'Wells updated.', wells_update_fail:'Update failed (offline).',
@@ -737,11 +763,14 @@ var I18N = {
     i_rating:'Condition & Performance Assessment', i_component:'Component', i_note:'Inspector Note'
   },
   fr:{
+    hm_new_feas:"Nouvelle faisabilité", fs_sent:'Envoyées', fs_assigned:'Qui me sont affectées', fs_rejected:'Non approuvée', fs_queue:'En attente d\'envoi', fs_count:'faisabilités', fs_empty:'Aucune faisabilité.', fs_empty_filter:'Aucune faisabilité pour ce filtre.',
+    ms_title:'Trop proche d\'un puits', ms_body:'Le puits le plus proche est à {m} m. Un nouveau puits doit être à au moins {e} m des puits existants.', ms_block:'Cette position ne peut pas être enregistrée.', ms_ok:'OK', ms_nodata_t:'Distance non mesurée', ms_nodata:'La liste des puits n\'est pas sur cet appareil. Connectez-vous à internet, actualisez les puits dans l\'écran GPS, puis renvoyez.', ms_badcoord_t:'Coordonnée illisible', ms_badcoord:'Saisissez la coordonnée au format "9.123456, 2.567890" ou utilisez la position en direct.', ms_okdist:'Puits le plus proche : {w} · {d}',
+    rv_use:'Utiliser cette position', near_title:'Les 3 puits les plus proches', near_wait:'Localisation en cours…', near_fail:'Position indisponible. Activez la localisation puis touchez le bouton de localisation.',
     login_sub:'Connectez-vous avec votre identifiant et mot de passe', username:'Identifiant', password:'Mot de passe',
     sign_in:'Se connecter', login_need:'Identifiant et mot de passe requis.', login_fail:'Échec de connexion : identifiant ou mot de passe incorrect.',
     my_account:'Profil', home:'Accueil', net_online:'En ligne', net_offline:'Hors ligne', net_waiting:'en attente', select_opt:'— sélectionner —',
     m_resp:'Inspection', m_resp_sub:'Réponses', m_rev:'Faisabilité', m_rev_sub:'Nouveau / Révision',
-    m_map:'GPS', m_map_sub:'Carte', m_vakif:'Vakıf Eser', m_vakif_sub:'Fiche info', m_report:'Rapport', m_report_sub:'Tableau de bord', role:'Rôle', role_field:'Utilisateur terrain', role_partner:'Partenaire', role_baskan_yardimcisi:'Vice-président', hm_sent:'Envoyés', hm_rev:'Révision', hm_wait:'En attente', hm_mods:'Modules', hm_wells:'puits', hm_new:"Nouvelle inspection", hm_fix:"À corriger", hm_fix_none:"Rien à corriger.", hm_my_wells:"Inspection de mes puits", hm_working:"Fonctionne", hm_broken:"En panne", hm_fixed:"Réparés", hm_repair:"Mes puits à réparer", hm_repair_none:"Aucun puits à réparer.", hm_more:"et {n} autres puits", hm_feas:"Mes demandes de faisabilité", hm_approved:"Approuvées", hm_rev_asked:"Révision demandée", hm_general:"État général des inspections", hm_done:"Puits terminés", hm_ongoing:"En cours", hm_prio:"Pays prioritaires", hm_prio_none:"Tous les pays sont en bonne voie.", hm_wait_data:"Les données ne sont pas encore prêtes.", hm_no_target:"Aucun puits à inspecter sur cette période.", hm_ok:"En bonne voie", hm_warn:"Attention", hm_risk:"À risque", hm_my_report:"Mon rapport d’inspection", fz_otter_check:"La distance sera vérifiée dans OTTER", partner_org:"Organisation partenaire",
+    m_map:'GPS', m_map_sub:'Carte', m_vakif:'Vakıf Eser', m_vakif_sub:'Fiche info', m_report:'Rapport', m_report_sub:'Tableau de bord', role:'Rôle', role_field:'Utilisateur terrain', role_partner:'Partenaire', role_baskan_yardimcisi:'Vice-président', hm_sent:'Envoyés', hm_rev:'Révision', hm_wait:'En attente', hm_mods:'Modules', hm_wells:'puits', hm_new:"Nouvelle inspection", hm_my_wells:"Inspection de mes puits", hm_working:"Fonctionne", hm_broken:"En panne", hm_fixed:"Réparés", hm_repair:"Mes puits à réparer", hm_repair_none:"Aucun puits à réparer.", hm_more:"et {n} autres puits", hm_feas:"Mes demandes de faisabilité", hm_approved:"Approuvées", hm_rev_asked:"Révision demandée", hm_general:"État général des inspections", hm_done:"Puits terminés", hm_ongoing:"En cours", hm_prio:"Pays prioritaires", hm_prio_none:"Tous les pays sont en bonne voie.", hm_wait_data:"Les données ne sont pas encore prêtes.", hm_no_target:"Aucun puits à inspecter sur cette période.", hm_ok:"En bonne voie", hm_warn:"Attention", hm_risk:"À risque", hm_my_report:"Mon rapport d’inspection", fz_otter_check:"La distance sera vérifiée dans OTTER", partner_org:"Organisation partenaire",
     acct_info:'Informations du compte', display_name:'Nom affiché', email:'E-mail', created:'Créé le', last_login:'Dernière connexion',
     language:'Langue', change_pass:'Changer le mot de passe', change_pass_hint:'Définissez un nouveau mot de passe (au moins 6 caractères). Une connexion internet est requise.',
     new_pass:'Nouveau mot de passe', new_pass2:'Nouveau mot de passe (répéter)', update_pass:'Mettre à jour',
@@ -773,7 +802,7 @@ var I18N = {
     rp_deleted:'Supprimé', rp_revision:'Révision', rp_locked:'Approuvé (verrouillé)', rp_submitted:'En attente d\'approbation', rp_draft:'Brouillon',
     resp_count_word:'réponses', resp_empty:'Aucune réponse pour l\'instant. Ajoutez-en une avec « + Nouvelle réponse ».', resp_empty_filter:'Aucune réponse dans le filtre sélectionné.',
     btn_view:'Afficher', btn_edit:'Modifier', id_none:'(aucun ID)',
-    rev_count_word:'affectations', rev_empty:'Aucune révision ne vous est affectée.', rev_sent:'Envoyé', rev_pending:'En attente', btn_revise:'Réviser', btn_view_edit:'Afficher/Modifier',
+    rev_count_word:'affectations', rev_sent:'Envoyé', rev_pending:'En attente', btn_revise:'Réviser', btn_view_edit:'Afficher/Modifier',
     msg_saved_offline:'Enregistré hors ligne — sera envoyé au retour d\'internet.', msg_submitted:'Envoyé, en attente d\'approbation de l\'admin.', msg_draft_saved:'Brouillon enregistré.', msg_save_fail:'Enregistrement impossible : ',
     loc_checking:'📍 Vérification de la position…', loc_denied:'Autorisation de localisation DÉSACTIVÉE — veuillez activer la localisation de l\'appareil/navigateur (nécessaire pour une position précise).', loc_unavail:'Localisation impossible — activez la localisation (GPS) de l\'appareil.',
     feas_submitted:'Envoyé — ira au contrôle de faisabilité.', feas_need_loc:'Position indisponible — le GPS est-il activé ? La coordonnée est requise.', well_no_data:'(aucune donnée de puits)',
@@ -781,7 +810,7 @@ var I18N = {
     resp_title_num:'Réponse #', resp_deleted_note:'Cette réponse a été supprimée côté OTTER ; elle ne peut plus être modifiée.', revise_req:'Révision demandée.', revise_only:'Corrigez uniquement ces champs puis « Envoyer » :', note_word:'Note',
     rev_fields_label:'Champs', send_fail:'Envoi impossible : ', msg_saved_offline_locked:'Enregistré hors ligne — sera envoyé au retour d\'internet. Formulaire verrouillé.', rev_submitted_locked:'Révision envoyée et verrouillée ; elle ne peut plus être modifiée.',
     fz_no_gps:'📍 L\'appareil ne prend pas en charge le GPS.', fz_loc_fail:'📍 Localisation impossible : {e} — activez la localisation de l\'appareil.', fz_live_loc:'📍 Position en direct : {c} (±{a} m)',
-    fz_warn:'⚠ ATTENTION : le puits le plus proche n\'est qu\'à {m} m (moins de 400 m). Cet emplacement peut ne pas convenir.', fz_confirm:'Le puits le plus proche n\'est qu\'à {m} m (moins de 400 m). Confirmez-vous quand même ?', fz_well:'Puits',
+    fz_warn:'⚠ ATTENTION : le puits le plus proche n\'est qu\'à {m} m (moins de 400 m). Cet emplacement peut ne pas convenir.', fz_well:'Puits',
     loc_no_gps:'L\'appareil ne prend pas en charge la localisation (GPS) — vérification de position indisponible.',
     dl_wells_loading:'Chargement des puits…', dl_wells_fail_online:'Impossible de charger les puits. Réessayez avec « ⟳ Charger les puits ».', dl_wells_fail_offline:'Vous êtes hors ligne. Connectez-vous à internet et essayez « ⟳ Charger les puits ».', dl_wells_countries:'{w} puits · {c} pays chargés',
     wells_no_data:'Aucune donnée de puits — appuyez sur « Actualiser les puits » en ligne.', near_empty:'Aucun puits à proximité.', confirm_btn:'Confirmer', updating:'Mise à jour…', wells_updated:'Puits mis à jour.', wells_update_fail:'Échec de la mise à jour (hors ligne).',
@@ -885,6 +914,7 @@ async function enterApp(user){
   applyI18n();                               // dil paketini uygula (login sonrası)
   updateNet();                               // ağ göstergesi
   navSeed(function(){ showTab('home'); }); loadResponses(); loadRevisions(); loadOzet().then(function(){ return loadReports(false); }).then(renderHome).catch(function(){});   // ilk ekran = modül kareleri (geri-yığını kökü)
+  if(ME.role==='field'&&modAllowed('rev')) wellsHazirla();   // mesafe kontrolü sahada çevrimdışı da çalışsın
   flushOutbox();                             // giriş sonrası bekleyenleri gönder
 }
 document.getElementById('btnLogin').onclick=async function(){
@@ -907,7 +937,7 @@ async function cihazVerisiniAyir(){
   try{ eski=JSON.parse(localStorage.getItem('otter_cache_owner')||'{}')||{}; }catch(e){}
   var kapsamDegisti=(eski.kapsam||'genel')!==kapsam;
   if(kapsamDegisti) await Promise.all(['wells','portal_reports','vakif_forms'].map(function(k){ return idbSet(k,null); }));
-  if(kapsamDegisti||(eski.uid&&eski.uid!==ME.uid)){ localStorage.removeItem('otter_resp_cache'); localStorage.removeItem('otter_rev_cache'); await idbSet('rol_ozet',null); }
+  if(kapsamDegisti||(eski.uid&&eski.uid!==ME.uid)){ localStorage.removeItem('otter_resp_cache'); localStorage.removeItem('otter_rev_cache'); localStorage.removeItem('otter_feas_cache'); await idbSet('rol_ozet',null); }
   try{ localStorage.setItem('otter_cache_owner',JSON.stringify({uid:ME.uid,kapsam:kapsam})); }catch(e){}
 }
 async function doLogout(){ await sb.auth.signOut(); location.reload(); }
@@ -1188,16 +1218,13 @@ function hmHero(k,d){
     +'<div class="big"><b>%'+p+'</b><span>'+rpN(d.d)+' / '+rpN(d.g)+' '+esc(t('hm_wells'))+'</span></div>'
     +'<div class="bar"><div style="width:'+p+'%;background:'+s.fg+'"></div></div></button>';
 }
-function hmBekleyenRev(){ return (REV||[]).filter(function(r){ return r.status!=='revised'; }); }
+function hmBekleyenRev(){ return (REV||[]).filter(function(r){ return r.status==='assigned'; }); }
 function hmFieldHTML(){
   var rs=RESP||[], rev=modAllowed('resp')?rs.filter(function(r){ return r.status==='revision'; }):[], fz=modAllowed('rev')?hmBekleyenRev():[];
   var sent=rs.filter(function(r){ return r.status==='submitted'||r.locked; }).length;
-  var h=modAllowed('resp')?'<button type="button" class="btn hm-new" onclick="hmNew()">+ '+esc(t('hm_new'))+'</button>':'';
-  h+='<div class="hm-kpis">'+hmK('hm_sent',sent,'',"nav('resp')")+hmK('hm_rev',rev.length+fz.length,'#F0997B','hmOpenRevize()')+hmK('hm_wait',outboxCount(),'#EF9F27','flushOutbox()')+'</div>'+hmSec('hm_fix');
-  var rows=rev.map(function(r){ var f=((r.data||{})._revise||{}).fields||[];
-    return hmRow(t('k_wellid')+': '+(firstVal(r.data,['fnv07eqsz'])||t('id_none')), f.map(function(id){ var x=OTTER_FORM.fields.filter(function(y){return y.id===id;})[0]; return x?flabel(x):id; }).join(', '), 'hmFixResp('+r.id+')'); })
-   .concat(fz.map(function(r){ return hmRow(t('m_rev')+': '+r.feas_id, (r.fields||[]).map(function(k){return REVISABLE_LABELS[k]||k;}).join(', '), 'hmFixRev('+r.id+')'); }));
-  return h+(rows.join('')||'<div class="hm-none">'+esc(t('hm_fix_none'))+'</div>');
+  var h='<div class="hm-new2">'+(modAllowed('resp')?'<button type="button" class="btn hm-new" onclick="hmNew()">+ '+esc(t('hm_new'))+'</button>':'')
+    +(modAllowed('rev')?'<button type="button" class="btn hm-new" onclick="hmNewFeas()">+ '+esc(t('hm_new_feas'))+'</button>':'')+'</div>';
+  return h+'<div class="hm-kpis">'+hmK('hm_sent',sent,'',"nav('resp')")+hmK('hm_rev',rev.length+fz.length,'#F0997B','hmOpenRevize()')+hmK('hm_wait',outboxCount(),'#EF9F27','flushOutbox()')+'</div>';
 }
 function hmPartnerHTML(){
   var d=OZET&&OZET.data, f=(d&&d.fizibilite)||{}, c=(d&&d.calismayan)||[], g='hmOpenReport()';
@@ -1222,8 +1249,7 @@ function renderHome(){
 }
 function hmTplIndex(){ var rs=RP||[]; for(var i=0;i<rs.length;i++){ if(rpTpl(rs[i])) return i; } return -1; }
 function hmNew(){ nav('resp'); openResponse(null); }
-function hmFixResp(id){ nav('resp'); openResponse(id); }
-function hmFixRev(id){ nav('rev'); openRevision(id); }
+function hmNewFeas(){ nav('rev'); openFeas(); }
 async function hmWell(enc){                  // listeden kuyuya: haritada aç
   if(!modAllowed('map')) return;
   nav('map'); if(!WELLS.length){ try{ await loadWells(false); }catch(e){} }
@@ -1249,15 +1275,18 @@ function showTab(t){
   if(t==='home') renderHome();
   document.getElementById('respForm').classList.add('hide');
   document.getElementById('revForm').classList.add('hide');
+  rvStopGPS(); if(t!=='map') mapGpsDur();
   if(t!=='rev'){ closeFeasSilent(); }      // başka sekmeye geçince fizibilite formunu kapat + GPS durdur
 }
 
+// En yeni kayıt üstte. Yalnız OLUŞTURMA zamanına bakılır: düzenleme/revize sırayı ve tarihi değiştirmez.
+function yeniUstte(a){ return (a||[]).slice().sort(function(x,y){ return String(y.created_at||'').localeCompare(String(x.created_at||''))||((y.id||0)-(x.id||0)); }); }
 // ── Yanıtlarım ──────────────────────────────────────────────
 async function loadResponses(){
   try{
     var {data,error}=await sb.from(TBL_RESPONSES).select('*').order('created_at',{ascending:false});
     if(error) throw error;
-    RESP=data||[]; try{localStorage.setItem('otter_resp_cache',JSON.stringify(RESP));}catch(e){}
+    RESP=yeniUstte(data); try{localStorage.setItem('otter_resp_cache',JSON.stringify(RESP));}catch(e){}
     renderResponses();
   }catch(e){
     try{ RESP=JSON.parse(localStorage.getItem('otter_resp_cache')||'[]')||[]; }catch(_){ RESP=[]; }
@@ -1467,7 +1496,16 @@ document.getElementById('btnSaveDraft').onclick=function(){saveResponse(false);}
 document.getElementById('btnSubmit').onclick=function(){saveResponse(true);};
 
 // ── Revizyonlar ─────────────────────────────────────────────
+var FEAS=[], FEAS_FILTER={src:{},cat:{}};                   // FEAS: bu hesabın gönderdiği fizibiliteler
+async function loadSentFeas(){
+  try{
+    var r=await sb.from('field_feasibility').select('id,raw_coord,country,city,village,status,created_at').order('created_at',{ascending:false});
+    if(r.error) throw r.error;
+    FEAS=r.data||[]; try{localStorage.setItem('otter_feas_cache',JSON.stringify(FEAS));}catch(e){}
+  }catch(e){ try{ FEAS=JSON.parse(localStorage.getItem('otter_feas_cache')||'[]')||[]; }catch(_){ FEAS=[]; } }
+}
 async function loadRevisions(){
+  await loadSentFeas();
   try{
     var {data,error}=await sb.from(TBL_REVISIONS).select('*').order('created_at',{ascending:false});
     if(error) throw error;
@@ -1478,19 +1516,46 @@ async function loadRevisions(){
     renderRevisions();
   }
 }
+// Gönderdiklerim + bana atananlar tek listede (aynı fizibilite bir kez; en son atama geçerli)
+function feasItems(){
+  var m={}, out=[], q=getOutbox().filter(function(i){ return !i.owner||i.owner===ME.username; });
+  function al(id){ if(!m[id]){ m[id]={id:id}; out.push(m[id]); } return m[id]; }
+  FEAS.forEach(function(r){ var x=al('Saha Fizibilite:'+r.id); x.sent=r; x.created_at=r.created_at; });
+  yeniUstte(REV).forEach(function(r){ var x=al(r.feas_id); if(x.rev) return; x.rev=r; x.created_at=x.created_at||r.created_at;
+    x.queued=q.some(function(i){ return i.kind==='rev_update'&&i.id===r.id; }); });
+  q.forEach(function(i){ if(i.kind==='feas_insert') out.push({id:t('feas_new'),sent:i.body,queued:true,created_at:new Date(i.ts||Date.now()).toISOString()}); });
+  return yeniUstte(out.map(function(x){ return {created_at:x.created_at,x:x}; })).map(function(o){ return o.x; });
+}
+function feasCat(x){
+  if(x.queued) return 'pending';
+  if(x.sent&&x.sent.status==='deleted') return 'deleted';
+  var s=x.rev?x.rev.status:x.sent.status;
+  return s==='assigned'||s==='revision'?'revision':(s==='approved'||s==='rejected'||s==='deleted'?s:'pending');
+}
+function feasPill(x,c){
+  var p={pending:['submitted','f_pending'],revision:['revize','f_revision'],approved:['locked','f_approved'],rejected:['deleted','fs_rejected'],deleted:['deleted','f_deleted']}[c];
+  return '<span class="pill '+(x.queued?'draft':p[0])+'">'+esc(t(x.queued?'fs_queue':p[1]))+'</span>';
+}
+function toggleFeas(btn,grup,k){
+  var f=FEAS_FILTER[grup]; if(f[k]) delete f[k]; else f[k]=1;
+  btn.classList.toggle('active',!!f[k]); renderRevisions();
+}
+function feasCardHTML(x){
+  var s=x.sent||{}, r=x.rev, rv=r?Object.assign({},r.current,r.status==='assigned'?{}:r.revised):{};
+  var coord=rv.raw_coord||s.raw_coord||'', yer=[rv.country||s.country,rv.city||s.city,rv.village||s.village].filter(Boolean).join(' · ');
+  var kaynak=[x.sent?t('fs_sent'):'',r?t('fs_assigned'):''].filter(Boolean).join(' + '), c=feasCat(x);
+  return '<div class="card"><div class="row"><div style="min-width:0;"><b>'+esc(x.id)+'</b><div class="muted">'+esc((x.created_at||'').slice(0,10))+' · '+esc(kaynak)+'</div>'+
+    (yer?'<div class="muted">'+esc(yer)+'</div>':'')+(coord?'<div class="muted">📍 '+esc(coord)+'</div>':'')+
+    (r?'<div class="muted">'+esc(t('rev_fields_label'))+': '+esc((r.fields||[]).map(function(k){return REVISABLE_LABELS[k]||k;}).join(', '))+'</div>':'')+'</div>'+
+    '<div class="row" style="gap:8px;">'+feasPill(x,c)+
+    (r&&!x.queued?'<button class="btn ghost sm" onclick="openRevision('+r.id+')">'+esc(t(r.status==='assigned'?'btn_revise':'btn_view'))+'</button>':'')+'</div></div></div>';
+}
 function renderRevisions(){
   renderHome();
-  document.getElementById('revCount').textContent=REV.length+' '+t('rev_count_word');
-  var el=document.getElementById('revList');
-  if(!REV.length){ el.innerHTML='<div class="muted">'+esc(t('rev_empty'))+'</div>'; return; }
-  el.innerHTML=REV.map(function(r){
-    var pill=r.status==='revised'?'<span class="pill revised">'+esc(t('rev_sent'))+'</span>':'<span class="pill assigned">'+esc(t('rev_pending'))+'</span>';
-    var flds=(r.fields||[]).map(function(k){return REVISABLE_LABELS[k]||k;}).join(', ');
-    return '<div class="card"><div class="row"><div><b>'+esc(t('m_rev'))+': '+esc(r.feas_id)+'</b>'+
-      '<div class="muted">'+esc(t('rev_fields_label'))+': '+esc(flds)+'</div></div>'+
-      '<div class="row" style="gap:8px;">'+pill+
-      '<button class="btn ghost sm" onclick="openRevision('+r.id+')">'+(r.status==='revised'?esc(t('btn_view_edit')):esc(t('btn_revise')))+'</button></div></div></div>';
-  }).join('');
+  var all=feasItems(), src=FEAS_FILTER.src, cat=FEAS_FILTER.cat, fs=Object.keys(src).length, fc=Object.keys(cat).length;
+  var list=all.filter(function(x){ return (!fs||(src.sent&&x.sent)||(src.assigned&&x.rev))&&(!fc||cat[feasCat(x)]); });
+  document.getElementById('revCount').textContent=(fs||fc?list.length+' / ':'')+all.length+' '+t('fs_count');
+  document.getElementById('revList').innerHTML=list.map(feasCardHTML).join('')||'<div class="muted">'+esc(t(all.length?'fs_empty_filter':'fs_empty'))+'</div>';
 }
 function openRevision(id){
   editingRev=REV.filter(function(x){return x.id===id;})[0]; if(!editingRev) return;
@@ -1503,21 +1568,54 @@ function openRevision(id){
     return '<label class="fl">'+esc(lbl)+'</label><input type="text" data-rk="'+k+'" value="'+esc(cur[k]||'')+'"/>';
   }).join('');
   document.getElementById('revFields').innerHTML=html;
+  var acik=editingRev.status==='assigned';                 // gönderilen/karara bağlanan revizyon yalnız görüntülenir
+  [].slice.call(document.querySelectorAll('#revFields input')).forEach(function(i){ i.disabled=!acik; });
+  var bs=document.getElementById('btnRevSave'); bs.disabled=false; bs.classList.toggle('hide',!acik);
+  if(acik&&(editingRev.fields||[]).indexOf('raw_coord')>=0) rvCoordStart();
   document.getElementById('secRev').classList.add('hide');
   document.getElementById('revForm').classList.remove('hide');
 }
-function closeRevision(){ document.getElementById('revForm').classList.add('hide'); document.getElementById('secRev').classList.remove('hide'); }
+// Koordinat revizesi: canlı konum + yazılan koordinatın en yakın kuyuya mesafesi
+var _rvWatch=null, _rvFix=null;
+function rvCoordInput(){ return document.querySelector('#revFields [data-rk="raw_coord"]'); }
+function rvCoordStart(){
+  var inp=rvCoordInput(); if(!inp) return;
+  inp.insertAdjacentHTML('afterend','<div id="rvDist" class="muted" style="margin:6px 0;font-size:13px;"></div><div class="row" style="margin:6px 0 10px;gap:8px;"><span id="rvGps" class="muted" style="font-size:13px;">'+esc(t('fz_gps_start'))+'</span><button type="button" class="btn ghost sm hide" id="rvUse">'+esc(t('rv_use'))+'</button></div>');
+  inp.oninput=rvDist; rvDist(); wellsHazirla().then(rvDist);
+  document.getElementById('rvUse').onclick=function(){ if(_rvFix&&!inp.disabled){ inp.value=_rvFix.lat.toFixed(6)+', '+_rvFix.lon.toFixed(6); rvDist(); } };
+  rvStopGPS();
+  if(!navigator.geolocation){ document.getElementById('rvGps').textContent=t('fz_no_gps'); return; }
+  _rvWatch=navigator.geolocation.watchPosition(function(p){
+    var g=document.getElementById('rvGps'); if(!g) return;
+    _rvFix={lat:p.coords.latitude,lon:p.coords.longitude};
+    g.textContent=tf('fz_live_loc',{c:_rvFix.lat.toFixed(6)+', '+_rvFix.lon.toFixed(6),a:Math.round(p.coords.accuracy||0)});
+    document.getElementById('rvUse').classList.remove('hide');
+  },function(err){ var g=document.getElementById('rvGps'); if(g) g.textContent=tf('fz_loc_fail',{e:(err&&err.message)||''}); },{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
+}
+function rvStopGPS(){ if(_rvWatch!=null){ try{navigator.geolocation.clearWatch(_rvWatch);}catch(e){} } _rvWatch=null; _rvFix=null; }
+function rvDist(){
+  var el=document.getElementById('rvDist'), inp=rvCoordInput(); if(!el||!inp) return;
+  var c=parseCoordJS(inp.value), n=c&&fzNearestWell(c[0],c[1]), ihlal=!!n&&n.d<FZ_WARN_M;
+  el.textContent=!c?(inp.value.trim()?t('ms_badcoord_t'):''):(n?(ihlal?tf('fz_warn',{m:Math.floor(n.d)}):tf('ms_okdist',{w:n.w[2],d:mesafeYaz(n.d)})):t(ME.role==='partner'?'fz_otter_check':'well_no_data'));
+  el.style.color=ihlal||(!c&&inp.value.trim())?'var(--err)':'';
+}
+function closeRevision(){ rvStopGPS(); document.getElementById('revForm').classList.add('hide'); document.getElementById('secRev').classList.remove('hide'); }
 document.getElementById('btnRevSave').onclick=async function(){
   var revised={};
   var inputs=[].slice.call(document.querySelectorAll('#revFields [data-rk]'));
   inputs.forEach(function(i){revised[i.getAttribute('data-rk')]=i.value;});
+  if((editingRev.fields||[]).indexOf('raw_coord')>=0){      // mesafe ihlali → kayıt alınmaz
+    var c=parseCoordJS(revised.raw_coord);
+    if(!c){ msAc('ms_badcoord_t','<p>'+esc(t('ms_badcoord'))+'</p>'); return; }
+    if(!mesafeUygun(c[0],c[1])) return;
+  }
   // Gönder'e basınca kullanıcı müdahalesini durdur: tüm alanları + butonu kilitle
   inputs.forEach(function(i){ i.disabled=true; });
   this.disabled=true;
   var item={kind:'rev_update', id:editingRev.id, body:{revised:revised,status:'revised'}};
   var out=await sendWrite(function(){ return applyItem(item); }, item);
   if(out.error){ inputs.forEach(function(i){ i.disabled=false; }); this.disabled=false; show('revFormMsg',t('send_fail')+out.error.message,false); return; }
-  if(out.queued){ show('revFormMsg',t('msg_saved_offline_locked'),true); updateNet(); setTimeout(closeRevision,1100); return; }
+  if(out.queued){ show('revFormMsg',t('msg_saved_offline_locked'),true); updateNet(); renderRevisions(); setTimeout(closeRevision,1100); return; }
   show('revFormMsg',t('rev_submitted_locked'),true);
   await loadRevisions(); setTimeout(closeRevision,900);
 };
@@ -1630,17 +1728,69 @@ function fzNearestWell(lat,lon){
   for(var i=0;i<WELLS.length;i++){ var w=WELLS[i]; if(w[0]==null||w[1]==null) continue; var d=haversine(lat,lon,w[0],w[1]); if(d<bd){ bd=d; best=w; } }
   return best?{w:best,d:bd}:null;
 }
+// ── Mesafe kuralı: ihlalde uyarı penceresi açılır, kayıt alınmaz ──
+var _wellsTs=0, _wellsJob=null, WELLS_TTL=24*3600*1000;
+function wellsHazirla(){                     // kuyu listesini yükle; çevrimiçiyken günde bir tazele
+  if(_wellsJob) return _wellsJob;
+  _wellsJob=(async function(){ try{
+    if(!WELLS.length) await loadWells(false);
+    if(navigator.onLine&&Date.now()-_wellsTs>WELLS_TTL) await loadWells(true);
+  }catch(e){} _wellsJob=null; })();
+  return _wellsJob;
+}
+function mesafeYaz(d){ return d<1000?(Math.floor(d)+' m'):((d/1000).toFixed(2)+' km'); }
+function msAc(baslik,html){ document.getElementById('msTitle').textContent='⚠ '+t(baslik); document.getElementById('msBody').innerHTML=html; document.getElementById('msOverlay').style.display='flex'; }
+function msKapat(){ document.getElementById('msOverlay').style.display='none'; }
+function msIhlal(n){ msAc('ms_title','<p>'+esc(tf('ms_body',{m:Math.floor(n.d),e:FZ_WARN_M}))+'</p><p><strong>'+esc(String(n.w[2]))+'</strong> '+esc(n.w[3]||'')+'</p><p>'+esc(t('ms_block'))+'</p>'); }
+function mesafeUygun(lat,lon){               // false → uyarı gösterildi, kaydetme
+  if(ME.role==='partner') return true;       // partner yalnız kendi kuyularını görür → OTTER denetler
+  var n=fzNearestWell(lat,lon);
+  if(!n){ msAc('ms_nodata_t','<p>'+esc(t('ms_nodata'))+'</p>'); return false; }
+  if(n.d<FZ_WARN_M){ msIhlal(n); return false; }
+  return true;
+}
+// Koordinat metni → [enlem, boylam] | null. modules/well_map/coords.py parse_coord ile AYNI kurallar.
+var CO_HEMI={N:[1,0],S:[-1,0],E:[1,1],W:[-1,1],K:[1,0],G:[-1,0],D:[1,1],B:[-1,1]};
+function coNum(x){ return parseFloat(String(x).replace(',','.')); }
+function coVal(tok){
+  tok=(tok||'').trim(); var n=tok.match(/\d+(?:[.,]\d+)?/g); if(!n) return null;
+  return (tok[0]==='-'?-1:1)*(coNum(n[0])+(n.length>1?coNum(n[1])/60+(n.length>2?coNum(n[2])/3600:0):0));
+}
+function coLetters(up){
+  var N='[-+]?\\d+(?:[.,]\\d+)?(?:[°\\s\'"]+\\d+(?:[.,]\\d+)?)*', re=new RegExp('('+N+')[\\s°\'"]*([NSEWKGDB])|([NSEWKGDB])\\s*('+N+')','g');
+  var ax=[null,null], kalan=up, m;
+  while((m=re.exec(up))){ var h=CO_HEMI[m[2]||m[3]], v=coVal(m[1]||m[4]);
+    if(v!=null&&ax[h[1]]==null){ ax[h[1]]=h[0]*Math.abs(v); kalan=kalan.slice(0,m.index)+' '.repeat(m[0].length)+kalan.slice(m.index+m[0].length); } }
+  if((ax[0]==null)!==(ax[1]==null)) ax[ax[0]==null?0:1]=coVal(kalan);
+  return ax[0]!=null&&ax[1]!=null?ax:null;
+}
+function coPlain(s){
+  var p=s.split(/\s*[;,]\s*/); if(p.length===2&&/\d/.test(p[0])&&/\d/.test(p[1])) return [coVal(p[0]),coVal(p[1])];
+  var n=s.match(/[-+]?\d+(?:[.,]\d+)?/g)||[], v=n.map(coNum);
+  if(n.length===2) return v;
+  if(n.length===6) return [v[0]+v[1]/60+v[2]/3600,v[3]+v[4]/60+v[5]/3600];
+  return n.length===4?[v[0]+v[1]/60,v[2]+v[3]/60]:null;
+}
+function parseCoordJS(text){
+  var s=String(text==null?'':text).trim().replace(/[⁰º∘˚]/g,'°').replace(/[′’´ʹ]/g,"'").replace(/[″”“ʺ]/g,'"'); if(!s) return null;
+  var up=s.toUpperCase(), c=/\d[°'"\s]*[NSEWKGDB]|[NSEWKGDB][°'"\s]*\d/.test(up)?coLetters(up):null;
+  c=c||coPlain(s); if(!c) return null;
+  function ok(a,b){ return Math.abs(a)<=90&&Math.abs(b)<=180&&!(a===0&&b===0); }
+  return ok(c[0],c[1])?c:(ok(c[1],c[0])?[c[1],c[0]]:null);
+}
+var _fzPos=null, _fzUyari=false;             // _fzUyari: bu ihlal için pencere bir kez açıldı
 async function openFeas(){
   document.getElementById('secRev').classList.add('hide');
   document.getElementById('feasForm').classList.remove('hide');
   ['fzCoord','fzCountry','fzCity','fzTown','fzVillage','fzDistWell','fzPopulation','fzHouseholds','fzBeneficiaries','fzLandOwner','fzNotes'].forEach(function(id){ var e=document.getElementById(id); if(e) e.value=''; });
   document.getElementById('feasWarn').classList.add('hide');
   var card=document.getElementById('feasForm').querySelector('.card'); if(card) card.style.boxShadow='';
-  hideMsg('feasFormMsg'); _fzLast=null; _fzCityDone=false;
+  hideMsg('feasFormMsg'); _fzLast=null; _fzPos=null; _fzUyari=false; _fzCityDone=false;
   ensureLocationOn('feasLocNote');
   loadCountriesGeo();
-  if(!WELLS.length){ try{ await loadWells(false); }catch(e){} }   // en yakın kuyu ölçümü için
   fzStartGPS();
+  await wellsHazirla();                      // en yakın kuyu ölçümü için; konum önce geldiyse yeniden ölç
+  if(_fzPos&&_fzWatch!=null) fzOnFix(_fzPos);
 }
 function closeFeasSilent(){ if(_fzWatch!=null && navigator.geolocation){ try{navigator.geolocation.clearWatch(_fzWatch);}catch(e){} } _fzWatch=null; var f=document.getElementById('feasForm'); if(f) f.classList.add('hide'); }
 function closeFeas(){ closeFeasSilent(); document.getElementById('secRev').classList.remove('hide'); }
@@ -1653,16 +1803,17 @@ function fzStartGPS(){
 }
 function fzOnFix(p){
   var lat=p.coords.latitude, lon=p.coords.longitude, acc=p.coords.accuracy||0;
-  _fzLast={lat:lat,lon:lon,acc:acc};
+  _fzPos=p; _fzLast={lat:lat,lon:lon,acc:acc};
   document.getElementById('feasGpsBar').textContent=tf('fz_live_loc',{c:lat.toFixed(6)+', '+lon.toFixed(6), a:Math.round(acc)});
   document.getElementById('fzCoord').value=lat.toFixed(6)+', '+lon.toFixed(6);
   var ctry=countryOfJS(lat,lon); if(ctry) document.getElementById('fzCountry').value=ctry;
   var nr=fzNearestWell(lat,lon);
   var warnEl=document.getElementById('feasWarn'), card=document.getElementById('feasForm').querySelector('.card');
-  if(nr){ var dm=nr.d<1000?(Math.round(nr.d)+' m'):((nr.d/1000).toFixed(2)+' km');
+  if(nr){ var dm=mesafeYaz(nr.d);
     document.getElementById('fzDistWell').value=dm+' ('+t('fz_well')+' '+nr.w[2]+')';
-    if(nr.d<FZ_WARN_M){ warnEl.textContent=tf('fz_warn',{m:Math.round(nr.d)}); warnEl.classList.remove('hide'); if(card) card.style.boxShadow='0 0 0 3px var(--err)'; }
-    else { warnEl.classList.add('hide'); if(card) card.style.boxShadow=''; }
+    if(nr.d<FZ_WARN_M){ warnEl.textContent=tf('fz_warn',{m:Math.floor(nr.d)}); warnEl.classList.remove('hide'); if(card) card.style.boxShadow='0 0 0 3px var(--err)';
+      if(!_fzUyari&&acc<=100){ _fzUyari=true; msIhlal(nr); } }   // kaba ilk konumda pencere açma
+    else { _fzUyari=_fzUyari&&nr.d<FZ_WARN_M+50; warnEl.classList.add('hide'); if(card) card.style.boxShadow=''; }
   } else { document.getElementById('fzDistWell').value=t(ME.role==='partner'?'fz_otter_check':'well_no_data'); }
   if(!_fzCityDone && navigator.onLine){ _fzCityDone=true; fzReverseCity(lat,lon); }
 }
@@ -1678,8 +1829,7 @@ function fzReverseCity(lat,lon){                               // İl: çevrimi�
 document.getElementById('btnFeasSubmit').onclick=async function(){
   hideMsg('feasFormMsg');
   if(!_fzLast){ show('feasFormMsg',t('feas_need_loc'),false); return; }
-  var nr=fzNearestWell(_fzLast.lat,_fzLast.lon);
-  if(nr && nr.d<FZ_WARN_M){ if(!confirm(tf('fz_confirm',{m:Math.round(nr.d)}))) return; }
+  if(!mesafeUygun(_fzLast.lat,_fzLast.lon)) return;        // mesafe ihlali → kayıt alınmaz
   var body={ owner_username: ME.username,
     raw_coord: document.getElementById('fzCoord').value, lat:_fzLast.lat, lon:_fzLast.lon,
     country: document.getElementById('fzCountry').value.trim(), city: document.getElementById('fzCity').value.trim(),
@@ -1692,13 +1842,13 @@ document.getElementById('btnFeasSubmit').onclick=async function(){
   var out=await sendWrite(function(){ return sb.from('field_feasibility').insert(body); }, item);
   btn.disabled=false;
   if(out.error){ show('feasFormMsg',t('send_fail')+out.error.message,false); return; }
-  if(out.queued){ show('feasFormMsg',t('msg_saved_offline'),true); updateNet(); setTimeout(closeFeas,900); return; }
-  show('feasFormMsg',t('feas_submitted'),true);
+  if(out.queued){ show('feasFormMsg',t('msg_saved_offline'),true); updateNet(); renderRevisions(); setTimeout(closeFeas,900); return; }
+  show('feasFormMsg',t('feas_submitted'),true); loadRevisions();
   setTimeout(closeFeas,900);
 };
 
 async function loadWells(forceOnline){
-  if(!forceOnline){ var cached=await idbGet('wells'); if(cached&&cached.wells&&cached.wells.length){ WELLS=cached.wells; return {from:'cache',ts:cached.ts}; } }
+  if(!forceOnline){ var cached=await idbGet('wells'); if(cached&&cached.wells&&cached.wells.length){ WELLS=cached.wells; _wellsTs=cached.ts||0; return {from:'cache',ts:cached.ts}; } }
   if(!navigator.onLine){ var c2=await idbGet('wells'); if(c2&&c2.wells){ WELLS=c2.wells; return {from:'cache'}; } return {from:'none'}; }
   var cols='well_id,lat,lon,name,country,year,partner,responsible,contact,last_inspection';
   var all=[], page=0, size=1000;
@@ -1707,12 +1857,12 @@ async function loadWells(forceOnline){
     if(r.error){
       if(cols.indexOf('last_inspection')>=0){ cols='well_id,lat,lon,name,country,year,partner,responsible,contact'; all=[]; page=0; continue; }  // son denetim kolonu yoksa
       if(cols.indexOf('responsible')>=0){ cols='well_id,lat,lon,name,country,year,partner'; all=[]; page=0; continue; }  // kolonlar henüz yoksa temel select'e düş
-      break;
+      all=[]; break;                         // yarım liste tam listenin yerine geçmesin
     }
     var rows=r.data||[]; all=all.concat(rows.map(function(w){return [w.lat,w.lon,w.well_id,w.name,w.country||'',w.year||'',w.partner||'',w.responsible||'',w.contact||'',w.last_inspection||''];}));
     if(rows.length<size) break; page++;
   }
-  if(all.length){ WELLS=all; await idbSet('wells',{wells:all,ts:Date.now()}); return {from:'online',count:all.length}; }
+  if(all.length){ WELLS=all; _wellsTs=Date.now(); await idbSet('wells',{wells:all,ts:Date.now()}); return {from:'online',count:all.length}; }
   var c3=await idbGet('wells'); if(c3&&c3.wells){ WELLS=c3.wells; return {from:'cache'}; }
   return {from:'none'};
 }
@@ -1738,7 +1888,15 @@ async function initMapTab(){
     info.textContent=(res.from==='none')?t('wells_no_data'):(WELLS.length+' '+t('vk_wells')+(res.from==='cache'?(' '+t('vk_cached')):(res.from==='online'?(' '+t('vk_current')):'')));
   }
   setTimeout(function(){ if(MAP) MAP.invalidateSize(); },150);
+  if(ME.role==='field'&&_watchId==null&&!document.getElementById('secMap').classList.contains('hide')) startGPS(true);   // en yakın 3 kuyu kendiliğinden gelsin
 }
+function nearMesaj(k){ document.getElementById('nearList').innerHTML=hmSec('near_title')+'<div class="muted">'+esc(t(k))+'</div>'; }
+function mapGpsDur(){                        // haritadan çıkınca GPS'i durdur; eski konumla teyit yapılmasın
+  if(!ME||ME.role!=='field'||_watchId==null) return;
+  navigator.geolocation.clearWatch(_watchId); _watchId=null; _lastFix=null; _nearest=[]; nearMesaj('near_wait');
+}
+function nearGit(i){ var x=_nearest[i]; if(!x||!MAP) return; GRP_COUNTRY=x.w[4]||'(Ülkesiz)'; renderWells();
+  MAP.setView([x.w[0],x.w[1]],16); L.popup().setLatLng([x.w[0],x.w[1]]).setContent(wellPopupHTML(x.w)).openOn(MAP); document.getElementById('map').scrollIntoView({block:'center'}); }
 // ── Harita filtresi (piramit: Ülke → Partner → Tabela yılı) + arama ──
 var MAP_FILTER={country:[],partner:[],year:[]};        // çoklu seçim (checkbox)
 function _inspVal(){ var el=document.getElementById('mapInsp'); return el?el.value:''; }
@@ -2451,10 +2609,11 @@ function openRespWell(encId){
   showTab('resp'); openResponse(null, prefill);
   show('globalMsg','"'+wid+'" için yeni yanıt — bilgiler ön-dolduruldu.'+coordMsg,true);
 }
-function startGPS(){
-  if(!navigator.geolocation){ show('globalMsg','Cihaz konum (GPS) desteklemiyor.',false); return; }
+function startGPS(oto){                      // oto: ekran açılınca başlar, haritayı kaydırmaz
+  if(!_lastFix) nearMesaj('near_wait');
+  if(!navigator.geolocation){ nearMesaj('near_fail'); if(oto) return; show('globalMsg','Cihaz konum (GPS) desteklemiyor.',false); return; }
   if(_watchId!=null) navigator.geolocation.clearWatch(_watchId);
-  _firstFix=true;
+  _firstFix=!oto;
   _watchId=navigator.geolocation.watchPosition(function(p){
     var lat=p.coords.latitude, lon=p.coords.longitude, acc=p.coords.accuracy||0;
     if(!userCircle){ userCircle=L.circle([lat,lon],{radius:acc,color:'#e05c6b',weight:1,fillOpacity:.08,interactive:false}).addTo(MAP); }
@@ -2464,7 +2623,7 @@ function startGPS(){
     userMarker.bringToFront();
     if(_firstFix){ _firstFix=false; MAP.setView([lat,lon],15); }
     showNearest(lat,lon,acc);
-  }, function(err){ show('globalMsg','Konum alınamadı: '+err.message,false); }, {enableHighAccuracy:true,maximumAge:3000,timeout:20000});
+  }, function(err){ if(!_lastFix) nearMesaj('near_fail'); if(!oto) show('globalMsg','Konum alınamadı: '+err.message,false); }, {enableHighAccuracy:true,maximumAge:3000,timeout:20000});
 }
 function userPopupHTML(lat,lon,acc){
   var c=lat.toFixed(6)+', '+lon.toFixed(6);
@@ -2490,13 +2649,13 @@ function fallbackCopy(txt,ok){
 var _lastFix=null, _nearest=[];
 function showNearest(lat,lon,acc){
   _lastFix={lat:lat,lon:lon,acc:acc};
-  _nearest=WELLS.map(function(w){ return {w:w,d:haversine(lat,lon,w[0],w[1])}; }).sort(function(a,b){return a.d-b.d;}).slice(0,5);
-  var html='<div class="muted" style="margin-bottom:6px;">'+esc(tf('loc_header',{c:lat.toFixed(6)+', '+lon.toFixed(6), a:Math.round(acc)}))+'</div>';
-  html+=_nearest.map(function(x,i){ var dm=x.d<1000?(Math.round(x.d)+' m'):((x.d/1000).toFixed(2)+' km');
-    return '<div class="card" style="padding:8px 12px;"><div class="row"><div><b>'+esc(x.w[2])+'</b> <span class="muted">'+esc((x.w[3]||'').slice(0,40))+'</span></div>'+
+  _nearest=WELLS.map(function(w){ return {w:w,d:haversine(lat,lon,w[0],w[1])}; }).sort(function(a,b){return a.d-b.d;}).slice(0,3);
+  var html=hmSec('near_title')+'<div class="muted" style="margin-bottom:6px;">'+esc(tf('loc_header',{c:lat.toFixed(6)+', '+lon.toFixed(6), a:Math.round(acc)}))+'</div>';
+  html+=_nearest.map(function(x,i){ var dm=mesafeYaz(x.d);
+    return '<div class="card" style="padding:8px 12px;"><div class="row"><div class="near-c" onclick="nearGit('+i+')"><b>'+esc(x.w[2])+'</b><div>'+esc(x.w[3]||'—')+'</div><div class="muted">📍 '+Number(x.w[0]).toFixed(6)+', '+Number(x.w[1]).toFixed(6)+'</div></div>'+
       '<div class="row" style="gap:8px;"><span class="pill" style="background:rgba(0,185,198,.18);color:var(--accent);">'+dm+'</span>'+
       (ME.role!=='field'?'':'<button class="btn ok" style="padding:5px 10px;font-size:12px;" onclick="saveCoordCheck('+i+')">'+esc(t('confirm_btn'))+'</button>')+'</div></div></div>'; }).join('');
-  document.getElementById('nearList').innerHTML=html||'<div class="muted">'+esc(t('near_empty'))+'</div>';
+  document.getElementById('nearList').innerHTML=html+(_nearest.length?'':'<div class="muted">'+esc(t('near_empty'))+'</div>');
 }
 async function saveCoordCheck(i){
   if(!_lastFix||!_nearest[i]){ show('globalMsg',t('loc_first'),false); return; }
@@ -2522,6 +2681,7 @@ document.getElementById('btnMapSearch').onclick=searchWells;
 document.getElementById('mapSearch').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); searchWells(); } });
 document.getElementById('btnWellsRefresh').onclick=async function(){ var self=this; self.disabled=true; document.getElementById('wellsInfo').textContent=t('updating');
   var res=await loadWells(true); renderWells(); populateMapFilters(); self.disabled=false;
+  if(_lastFix) showNearest(_lastFix.lat,_lastFix.lon,_lastFix.acc);
   document.getElementById('wellsInfo').textContent=(res.from==='online')?(WELLS.length+' '+t('vk_wells')+' '+t('vk_current')):(WELLS.length+' '+t('vk_wells'));
   show('globalMsg',res.from==='online'?t('wells_updated'):t('wells_update_fail'),res.from==='online');
 };
