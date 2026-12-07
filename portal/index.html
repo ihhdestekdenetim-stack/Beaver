@@ -1384,6 +1384,9 @@ function adBtn(tur,id,goster,ac){        // ac: Düzenle'nin açacağı başka f
            // Admin: Düzenle + Sil (silinmiş yanıtta adKaliciBtn)
   return goster?'<div class="actions" style="margin-top:10px;"><button class="btn ghost sm" style="flex:1" onclick="'+(ac||'adDuzenle(\''+tur+'\','+id+')')+'">✎ '+esc(t('btn_edit'))+'</button>'+(talepVar(tur,id)?'<button class="btn ghost sm" style="flex:1" onclick="talepGeriAl(this,\''+tur+'\','+id+')">'+esc(t('ad_req_undo'))+'</button></div><div class="muted" style="margin-top:6px;">'+esc(t('ad_req_wait'))+'</div>':'<button class="btn ghost sm" style="flex:1;color:var(--err);border-color:var(--err)" onclick="adSil(\''+tur+'\','+id+')">🗑 '+esc(t('ad_del'))+'</button></div>'):'';
 }
+function adKaliciFeas(tur,id){            // Admin: silinmiş fizibilitede Kalıcı sil
+  return '<div class="actions" style="margin-top:10px;"><button class="btn ghost sm" style="flex:1;color:var(--err);border-color:var(--err)" onclick="adSil(\''+tur+'\','+id+',true)">🗑 '+esc(t('ad_purge'))+'</button></div>';
+}
 function adKaliciBtn(id){                 // Admin: silinmiş yanıtta Görüntüle + Kalıcı sil
   return '<div class="actions" style="margin-top:10px;"><button class="btn ghost sm" style="flex:1" onclick="openResponse('+id+')">'+esc(t('btn_view'))+'</button><button class="btn ghost sm" style="flex:1;color:var(--err);border-color:var(--err)" onclick="adSil(\'response\','+id+',true)">🗑 '+esc(t('ad_purge'))+'</button></div>';
 }
@@ -1431,7 +1434,7 @@ async function adRespKaydet(){
   if(h){ show('respFormMsg',adHata(h),false); return; }
   show('respFormMsg',t(editingResp.status==='draft'?'msg_draft_saved':'ad_saved'),true); await loadResponses(); setTimeout(closeResponse,900);
 }
-function adSil(tur,id,kalici){             // kalici: 'Silindi' durumundaki yanıt buluttan tamamen kalkar
+function adSil(tur,id,kalici){             // kalici: 'Silindi' durumundaki kayıt buluttan tamamen kalkar
   var m=kalici?'ad_purge':'ad_del';
   var r=adKayit(tur,id); if(!r||!adOnline()) return;
   var talep=!kalici&&r.status!=='draft';    // taslak OTTER'a hiç gitmez → talep gerekmez
@@ -1445,7 +1448,7 @@ function adSil(tur,id,kalici){             // kalici: 'Silindi' durumundaki yan�
   };
   document.getElementById('msBtn').textContent=t('ad_cancel');
   document.getElementById('adOk').onclick=async function(){
-    this.disabled=true; var h=await (kalici?adRpc('beaver_admin_purge',{p_id:id}):adRpc('beaver_admin_delete',{p_kind:tur,p_id:id}));
+    this.disabled=true; var h=await (kalici?(tur==='response'?adRpc('beaver_admin_purge',{p_id:id}):adRpc('beaver_admin_purge_feas',{p_kind:tur,p_id:id})):adRpc('beaver_admin_delete',{p_kind:tur,p_id:id}));
     if(h){ this.disabled=false; show('adMsg',adHata(h),false); return; }
     msKapat(); await adYenile(tur); show('globalMsg',t(kalici?'ad_purged':'ad_deleted'),true);
   };
@@ -1687,6 +1690,7 @@ function feasCardHTML(x){
     (r?'<div class="muted">'+esc(t('rev_fields_label'))+': '+esc((r.fields||[]).map(function(k){return REVISABLE_LABELS[k]||k;}).join(', '))+'</div>':'')+'</div>'+
     '<div class="row" style="gap:8px;">'+(x.queued||c==='deleted'?'':talepPill(x.sent?'feas':'rev',x.sent?s.id:(r||{}).id))+feasPill(x,c)+
     (r&&!x.queued&&!(adminMi()&&c!=='deleted')?'<button class="btn ghost sm" onclick="openRevision('+r.id+')">'+esc(t(r.status==='assigned'&&benim(r)?'btn_revise':'btn_view'))+'</button>':'')+'</div></div>'+
+    (adminMi()&&!x.queued&&c==='deleted'?adKaliciFeas(x.sent?'feas':'rev',x.sent?s.id:r.id):'')+
     adBtn(x.sent?'feas':'rev',x.sent?s.id:(r||{}).id,adminMi()&&!x.queued&&c!=='deleted',r&&r.status==='assigned'&&benim(r)?'openRevision('+r.id+')':'')+'</div>';   // atanan revize: GPS'li ve çevrimdışı çalışan form
 }
 function renderRevisions(){
