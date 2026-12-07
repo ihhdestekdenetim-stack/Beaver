@@ -1249,7 +1249,7 @@ function hmHero(k,d){
 function hmBekleyenRev(){ return (REV||[]).filter(function(r){ return r.status==='assigned'&&benim(r); }); }
 function hmFieldHTML(){
   var rs=(RESP||[]).filter(benim), rev=modAllowed('resp')?rs.filter(function(r){ return r.status==='revision'; }):[], fz=modAllowed('rev')?hmBekleyenRev():[];
-  var sent=rs.filter(function(r){ return r.status==='submitted'||r.locked; }).length;
+  var sent=usSay(RESP||[],ME.username);       // Kullanıcılar ekranıyla aynı kural (silinmiş/taslak sayılmaz)
   var h='<div class="hm-new2">'+(modAllowed('resp')?'<button type="button" class="btn hm-new" onclick="hmNew()">+ '+esc(t('hm_new'))+'</button>':'')
     +(modAllowed('rev')?'<button type="button" class="btn hm-new" onclick="hmNewFeas()">+ '+esc(t('hm_new_feas'))+'</button>':'')+'</div>';
   return h+'<div class="hm-kpis">'+hmK('hm_sent',sent,'',"nav('resp')")+hmK('hm_rev',rev.length+fz.length,'#F0997B','hmOpenRevize()')+hmK('hm_wait',outboxCount(),'#EF9F27','flushOutbox()')+'</div>'
@@ -1366,8 +1366,9 @@ function toggleFilter(btn, cat){
   else { RESP_FILTER[cat]=1; btn.classList.add('active'); }
   renderResponses();
 }
-function adBtn(tur,id,goster){           // Admin: Düzenle + Sil (silinmiş yanıtta adKaliciBtn)
-  return goster?'<div class="actions" style="margin-top:10px;"><button class="btn ghost sm" style="flex:1" onclick="adDuzenle(\''+tur+'\','+id+')">✎ '+esc(t('btn_edit'))+'</button><button class="btn ghost sm" style="flex:1;color:var(--err);border-color:var(--err)" onclick="adSil(\''+tur+'\','+id+')">🗑 '+esc(t('ad_del'))+'</button></div>':'';
+function adBtn(tur,id,goster,ac){        // ac: Düzenle'nin açacağı başka form (bana atanan revize)
+           // Admin: Düzenle + Sil (silinmiş yanıtta adKaliciBtn)
+  return goster?'<div class="actions" style="margin-top:10px;"><button class="btn ghost sm" style="flex:1" onclick="'+(ac||'adDuzenle(\''+tur+'\','+id+')')+'">✎ '+esc(t('btn_edit'))+'</button><button class="btn ghost sm" style="flex:1;color:var(--err);border-color:var(--err)" onclick="adSil(\''+tur+'\','+id+')">🗑 '+esc(t('ad_del'))+'</button></div>':'';
 }
 function adKaliciBtn(id){                 // Admin: silinmiş yanıtta Görüntüle + Kalıcı sil
   return '<div class="actions" style="margin-top:10px;"><button class="btn ghost sm" style="flex:1" onclick="openResponse('+id+')">'+esc(t('btn_view'))+'</button><button class="btn ghost sm" style="flex:1;color:var(--err);border-color:var(--err)" onclick="adSil(\'response\','+id+',true)">🗑 '+esc(t('ad_purge'))+'</button></div>';
@@ -1664,8 +1665,8 @@ function feasCardHTML(x){
     (yer?'<div class="muted">'+esc(yer)+'</div>':'')+(coord?'<div class="muted">📍 '+esc(coord)+'</div>':'')+
     (r?'<div class="muted">'+esc(t('rev_fields_label'))+': '+esc((r.fields||[]).map(function(k){return REVISABLE_LABELS[k]||k;}).join(', '))+'</div>':'')+'</div>'+
     '<div class="row" style="gap:8px;">'+feasPill(x,c)+
-    (r&&!x.queued&&!(adminMi()&&c!=='deleted'&&!(r.status==='assigned'&&benim(r)))?'<button class="btn ghost sm" onclick="openRevision('+r.id+')">'+esc(t(r.status==='assigned'&&benim(r)?'btn_revise':'btn_view'))+'</button>':'')+'</div></div>'+
-    adBtn(x.sent?'feas':'rev',x.sent?s.id:(r||{}).id,adminMi()&&!x.queued&&c!=='deleted')+'</div>';
+    (r&&!x.queued&&!(adminMi()&&c!=='deleted')?'<button class="btn ghost sm" onclick="openRevision('+r.id+')">'+esc(t(r.status==='assigned'&&benim(r)?'btn_revise':'btn_view'))+'</button>':'')+'</div></div>'+
+    adBtn(x.sent?'feas':'rev',x.sent?s.id:(r||{}).id,adminMi()&&!x.queued&&c!=='deleted',r&&r.status==='assigned'&&benim(r)?'openRevision('+r.id+')':'')+'</div>';   // atanan revize: GPS'li ve çevrimdışı çalışan form
 }
 function renderRevisions(){
   renderHome(); kimDoldur();
