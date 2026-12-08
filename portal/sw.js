@@ -3,7 +3,7 @@
  * Supabase REST/Auth istekleri ASLA önbeklenmez (dinamik + kimlik) → doğrudan ağa gider;
  * çevrimdışı yazmalar uygulamadaki localStorage kuyruğuyla yönetilir.
  */
-var VERSION = "otter-portal-v73";
+var VERSION = "otter-portal-v74";
 var TILES = "otter-tiles";
 var SB_CDN = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";
 // supabase-js artık YERELDE barınıyor (supabase.min.js) → hiçbir runtime CDN bağımlılığı yok.
@@ -97,11 +97,12 @@ self.addEventListener("fetch", function (e) {
     e.respondWith(
       caches.open("otter-well-images").then(function (c) {
         return c.match(req).then(function (hit) {
-          if (hit) return hit;
-          return fetch(req).then(function (r) {
+          // "opaque" kopya ekranda görünür ama PDF'e konamaz → PDF isteğinde okunabilir kopyası alınır
+          if (hit && !(req.mode === "cors" && hit.type === "opaque")) return hit;
+          return fetch(req.url, { mode: "cors", credentials: "omit" }).catch(function () { return fetch(req); }).then(function (r) {
             if (r && (r.ok || r.type === "opaque")) c.put(req, r.clone());
             return r;
-          }).catch(function () { return hit; });
+          }).catch(function () { return hit || Response.error(); });
         });
       })
     );

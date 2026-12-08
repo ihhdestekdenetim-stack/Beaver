@@ -81,6 +81,29 @@ header{display:flex;align-items:center;justify-content:space-between;padding:14p
 .btn.ok{background:var(--ok);color:#07121a;}
 .btn.sm{padding:6px 12px;font-size:13px;}
 .btn:disabled{opacity:.5;cursor:not-allowed;}
+.ms-ov.py .ms-box{border:1px solid var(--accent);} .ms-ov.py .ms-box b{color:var(--text);} .ms-ov.py.vz #msBtn{background:none;color:var(--text2);margin-top:12px !important;}
+.pdfb{display:inline-flex;align-items:center;justify-content:center;width:40px;height:36px;padding:0;border:1px solid var(--border);border-radius:8px;background:var(--card3);cursor:pointer;}
+.pdfb svg,.pdfs svg{width:20px;height:20px;flex:0 0 auto;}
+.pdfs{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;text-align:left;}
+/* PDF sayfası (ekran dışı, beyaz kâğıt). Telefon ekranı dar olsa da düzen sabittir. */
+.pdf-kagit{position:fixed;left:-99999px;top:0;z-index:-1;padding:18px;box-sizing:border-box;background:#fff;color:#14323a;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+.pdf-kagit *{text-transform:none !important;letter-spacing:normal !important;transition:none !important;animation:none !important;}
+.pdf-kagit .vk-g{grid-template-columns:repeat(3,1fr) !important;} .pdf-kagit .vk-g.two{grid-template-columns:repeat(2,1fr) !important;}
+.pdf-kagit .vk-g>.vk-f{grid-column:auto !important;} .pdf-kagit .vk-f .v,.pdf-kagit .vk-memo{white-space:pre-wrap;}
+.pdf-kagit .pdf-imgs{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;} .pdf-kagit .pdf-img{width:calc(50% - 5px);display:block;border-radius:6px;}
+.pdf-kagit .rp-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+.pdf-kagit .rp-hero{background:#fff !important;color:#14323a !important;border-bottom:3px solid #00B9C6;border-radius:0 !important;}
+.pdf-kagit .rp-hero .ch{background:#eef3f4 !important;}
+.pdf-kagit .rp-card,.pdf-kagit .rp-kpi,.pdf-kagit .dd-pk{background:#fff !important;border-color:#d8dee0 !important;color:#14323a !important;}
+.pdf-kagit .dd-pk.on{border-color:#00B9C6 !important;background:#e2f7f9 !important;}
+.pdf-kagit .dd-pr{position:static !important;margin:0 0 12px !important;padding:0 !important;background:#fff !important;border:none !important;box-shadow:none !important;}
+.pdf-kagit .rp-card h4,.pdf-kagit .rp-leg .nm,.pdf-kagit .rp-leg b,.pdf-kagit .rp-legrow,.pdf-kagit .rp-hb .l,.pdf-kagit .rp-hb .n,.pdf-kagit .dd-sum,.pdf-kagit .dd-row .l,.pdf-kagit .dd-p .pn,.pdf-kagit table.rpt tr.ft td{color:#14323a !important;}
+.pdf-kagit .rp-kpi .v{color:#06838c !important;}
+.pdf-kagit .rp-kpi .k,.pdf-kagit .dd-kpi .s,.pdf-kagit .dd-pk .t,.pdf-kagit .dd-pk .r,.pdf-kagit .dd-p .pv,.pdf-kagit .rp-desc,.pdf-kagit .rp-meta,.pdf-kagit .rp-none,.pdf-kagit table.rpt th,.pdf-kagit small,.pdf-kagit .dd-c .cn span{color:#5a6b72 !important;}
+.pdf-kagit .dd-fill,.pdf-kagit .dd-bar,.pdf-kagit .dd-row .b,.pdf-kagit .rp-hb .t{background:#e6ecee !important;}
+.pdf-kagit .rp-hb .l{white-space:normal !important;overflow:visible !important;}
+.pdf-kagit .dd-c,.pdf-kagit table.rpt th,.pdf-kagit table.rpt td{border-color:#dde3e5 !important;}
+.pdf-kagit table.rpt th,.pdf-kagit table.rpt td:first-child{white-space:normal !important;}
 .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px;}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
 .pill{font-size:11px;padding:3px 10px;border-radius:12px;font-weight:600;}
@@ -409,7 +432,7 @@ table.dt input[type=checkbox]{width:18px;height:18px;}
         <div id="rpList"></div>
       </div>
       <div id="rpDetailView" class="hide">
-        <div style="margin-bottom:10px;"><button class="rp-btn" onclick="history.back()" data-i18n="rp_back">← Raporlar</button></div>
+        <div style="margin-bottom:10px;display:flex;gap:8px;align-items:center;"><button class="rp-btn" onclick="history.back()" data-i18n="rp_back">← Raporlar</button><span style="flex:1"></span><span id="rpPdf" style="display:flex;gap:8px;"></span></div>
         <div id="rpDetail"></div>
         <div class="rp-ro" data-i18n="rp_readonly">Yalnız görüntüleme — raporlar OTTER’da düzenlenir.</div>
       </div>
@@ -625,6 +648,12 @@ table.dt input[type=checkbox]{width:18px;height:18px;}
 <div id="msOverlay" class="ms-ov" role="alertdialog" aria-labelledby="msTitle"><div class="ms-box"><b id="msTitle"></b><div id="msBody"></div>
   <button class="btn" id="msBtn" style="width:100%;margin-top:6px;" onclick="msKapat()" data-i18n="ms_ok">Tamam</button></div></div>
 
+<!-- Ortak simgeler: PDF + WhatsApp -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="icoPdf" viewBox="0 0 24 24"><path d="M6 2h8l4 4v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#e23b3b"/><path d="M14 2l4 4h-4z" fill="#a62828"/><text x="11" y="17" text-anchor="middle" font-size="6" font-weight="700" fill="#fff" font-family="Arial,sans-serif">PDF</text></symbol>
+  <symbol id="icoWa" viewBox="0 0 24 24"><path fill="#25D366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347M12.05 21.785h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.885-9.885 9.885M20.52 3.449C18.24 1.245 15.24 0 12.045 0 5.463 0 .104 5.359.101 11.892c0 2.096.549 4.142 1.595 5.945L0 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.582 0 11.943-5.359 11.945-11.893a11.821 11.821 0 0 0-3.418-8.45z"/></symbol>
+</svg>
+
 <script src="supabase.min.js?v=4"></script>
 <script src="leaflet.js?v=4"></script>
 <script src="markercluster.js?v=4"></script>
@@ -706,6 +735,7 @@ var I18N = {
     k_responsible:'Su Kuyusu Sorumlusu', k_contact:'Sorumlu İletişim',
     vk_inspstatus:'Denetim Durumu', vk_insp_word:'denetim', vk_no_insp:'Bu kuyu için denetim yanıtı yok.',
     vk_images:'Görseller', vk_images_btn:'Görselleri Gör', pdf_download:'PDF İndir', wa_share:'WhatsApp ile Paylaş',
+    py_btn:'Paylaş', py_title:'Su kuyusunu paylaş', py_wa:'WhatsApp ile PDF paylaş', py_dl:'PDF olarak indir', py_wait:'PDF hazırlanıyor…', py_ready:'PDF hazır', py_tap:'Paylaşım penceresini açmak için dokunun.', py_done:'PDF indirildi', py_noshare:'Bu cihaz dosya paylaşımını desteklemiyor. PDF indirildi, WhatsApp’tan ekleyebilirsiniz.', py_fail:'PDF oluşturulamadı', py_nolib:'PDF bileşeni yüklenmemiş. İnternete bağlanıp Beaver’ı yeniden açın.', py_year:'Açılış Yılı', py_nodetail:'Denetim ve künye ayrıntıları bu PDF’e alınamadı (yetki ya da internet yok).', py_imgfail:'{n} görsel alınamadı.', py_imglist:'Görsel listesi alınamadı.', py_resp:'Yanıt', py_rep:'Rapor', py_well:'Kuyu',
     i_inspector:'Denetleyen', i_partner:'Partner', i_working:'Çalışıyor mu?', i_coord:'Koordinat',
     i_repair:'Tamirat İhtiyacı', i_health:'Sağlık Şartları', i_usage:'Kullanım Amaçları',
     i_rating:'Durum ve Verim Değerlendirmesi', i_component:'Bileşen', i_note:'Denetçi Açıklaması'
@@ -773,6 +803,7 @@ var I18N = {
     k_responsible:'Well Officer', k_contact:'Officer Contact',
     vk_inspstatus:'Inspection Status', vk_insp_word:'inspection(s)', vk_no_insp:'No inspection response for this well.',
     vk_images:'Images', vk_images_btn:'View Images', pdf_download:'Download PDF', wa_share:'Share via WhatsApp',
+    py_btn:'Share', py_title:'Share the water well', py_wa:'Share PDF via WhatsApp', py_dl:'Download as PDF', py_wait:'Preparing PDF…', py_ready:'PDF ready', py_tap:'Tap to open the share window.', py_done:'PDF downloaded', py_noshare:'This device can’t share files. The PDF was downloaded, you can attach it in WhatsApp.', py_fail:'PDF could not be created', py_nolib:'The PDF component isn’t loaded. Connect to the internet and reopen Beaver.', py_year:'Opening Year', py_nodetail:'Inspection and record details could not be included (no permission or no internet).', py_imgfail:'{n} images could not be loaded.', py_imglist:'The image list could not be loaded.', py_resp:'Response', py_rep:'Report', py_well:'Well',
     i_inspector:'Inspector', i_partner:'Partner', i_working:'Working?', i_coord:'Coordinate',
     i_repair:'Needs Repair', i_health:'Health Conditions', i_usage:'Usage Purposes',
     i_rating:'Condition & Performance Assessment', i_component:'Component', i_note:'Inspector Note'
@@ -840,6 +871,7 @@ var I18N = {
     k_responsible:'Responsable du puits', k_contact:'Contact du responsable',
     vk_inspstatus:'État d\'inspection', vk_insp_word:'inspection(s)', vk_no_insp:'Aucune réponse d\'inspection pour ce puits.',
     vk_images:'Images', vk_images_btn:'Voir les images', pdf_download:'Télécharger le PDF', wa_share:'Partager via WhatsApp',
+    py_btn:'Partager', py_title:'Partager le puits', py_wa:'Partager le PDF via WhatsApp', py_dl:'Télécharger en PDF', py_wait:'Préparation du PDF…', py_ready:'PDF prêt', py_tap:'Touchez pour ouvrir la fenêtre de partage.', py_done:'PDF téléchargé', py_noshare:'Cet appareil ne peut pas partager de fichiers. Le PDF a été téléchargé, vous pouvez le joindre dans WhatsApp.', py_fail:'Le PDF n’a pas pu être créé', py_nolib:'Le composant PDF n’est pas chargé. Connectez-vous à internet et rouvrez Beaver.', py_year:'Année d’ouverture', py_nodetail:'Les détails n’ont pas pu être inclus (pas d’autorisation ou d’internet).', py_imgfail:'{n} images n’ont pas pu être chargées.', py_imglist:'La liste des images n’a pas pu être chargée.', py_resp:'Réponse', py_rep:'Rapport', py_well:'Puits',
     i_inspector:'Inspecteur', i_partner:'Partenaire', i_working:'Fonctionne ?', i_coord:'Coordonnée',
     i_repair:'Réparation nécessaire', i_health:'Conditions sanitaires', i_usage:'Usages',
     i_rating:'Évaluation état & performance', i_component:'Composant', i_note:'Note de l\'inspecteur'
@@ -1467,7 +1499,7 @@ function renderResponses(){
     var when=(r.created_at||'').slice(0,10);
     return '<div class="card"><div class="row"><div><b>'+esc(t('k_wellid'))+': '+esc(id)+'</b><div class="muted">'+esc(when)+(benim(r)?'':' · '+esc(t('who_sent'))+': '+esc(r.owner_username))+'</div></div>'+
       '<div class="row" style="gap:8px;">'+(r.status==='deleted'?'':talepPill('response',r.id))+statusPill(r)+
-      (adminMi()?'':'<button class="btn ghost sm" onclick="openResponse('+r.id+')">'+((r.locked||r.status==='deleted'||!benim(r))?esc(t('btn_view')):esc(t('btn_edit')))+'</button>')+'</div></div>'+(adminMi()&&r.status==='deleted'?adKaliciBtn(r.id):adBtn('response',r.id,adminMi()))+'</div>';
+      (adminMi()?'':'<button class="btn ghost sm" onclick="openResponse('+r.id+')">'+((r.locked||r.status==='deleted'||!benim(r))?esc(t('btn_view')):esc(t('btn_edit')))+'</button>')+'</div></div>'+(adminMi()&&r.status==='deleted'?adKaliciBtn(r.id):adBtn('response',r.id,adminMi()))+'<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">'+pdfBtn('respPDF',r.id)+'</div></div>';
   }).join('');
 }
 function firstVal(data,keys){ if(!data) return ''; for(var i=0;i<keys.length;i++){ if(data[keys[i]]!=null&&data[keys[i]]!=='') return data[keys[i]]; } return ''; }
@@ -1885,7 +1917,7 @@ function wellsHazirla(){                     // kuyu listesini yükle; çevrimi�
   return _wellsJob;
 }
 function mesafeYaz(d){ return d<1000?(Math.floor(d)+' m'):((d/1000).toFixed(2)+' km'); }
-function msAc(baslik,html){ document.getElementById('msBtn').textContent=t('ms_ok'); document.getElementById('msTitle').textContent='⚠ '+t(baslik); document.getElementById('msBody').innerHTML=html; document.getElementById('msOverlay').style.display='flex'; }
+function msAc(baslik,html){ document.getElementById('msOverlay').className='ms-ov'; document.getElementById('msBtn').textContent=t('ms_ok'); document.getElementById('msTitle').textContent='⚠ '+t(baslik); document.getElementById('msBody').innerHTML=html; document.getElementById('msOverlay').style.display='flex'; }
 function msKapat(){ document.getElementById('msOverlay').style.display='none'; }
 function msIhlal(n){ msAc('ms_title','<p>'+esc(tf('ms_body',{m:Math.floor(n.d),e:FZ_WARN_M}))+'</p><p><strong>'+esc(String(n.w[2]))+'</strong> '+esc(n.w[3]||'')+'</p><p>'+esc(t('ms_block'))+'</p>'); }
 function mesafeUygun(lat,lon){               // false → uyarı gösterildi, kaydetme
@@ -2125,9 +2157,10 @@ function wellPopupHTML(w){
   h+='<br><span style="opacity:.7">'+esc(t('k_responsible'))+':</span> '+(resp?esc(resp):'—');
   h+='<br><span style="opacity:.7">'+esc(t('k_contact'))+':</span> '+(contact?esc(contact):'—');
   h+='<br><span style="opacity:.7">'+esc(t('pop_last_insp'))+':</span> '+(w[9]?('🟠 '+esc(w[9])):(INSP_LOCAL.has(String(w[2]))?('🟣 '+esc(t('pop_local_filled'))):esc(t('st_uninspected'))));
-  h+='<div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap;">'+
-     (!modAllowed('resp')?'':'<button onclick="openRespWell(\''+enc+'\')" style="border:none;border-radius:6px;padding:6px 10px;font-size:12px;font-weight:600;background:#00B9C6;color:#07121a;cursor:pointer;">📝 '+esc(t('resp_new'))+'</button>')+
-     '<button onclick="showWellImage(\''+enc+'\')" style="border:1px solid #252b38;border-radius:6px;padding:6px 10px;font-size:12px;font-weight:600;background:#1e2330;color:#f0ede8;cursor:pointer;">🖼️ '+esc(t('pop_image'))+'</button>'+
+  h+='<div style="margin-top:7px;display:flex;gap:5px;">'+
+     (!modAllowed('resp')?'':'<button onclick="openRespWell(\''+enc+'\')" style="border:none;border-radius:6px;padding:7px 7px;font-size:12px;white-space:nowrap;font-weight:600;background:#00B9C6;color:#07121a;cursor:pointer;">📝 '+esc(t('resp_new'))+'</button>')+
+     '<button onclick="showWellImage(\''+enc+'\')" style="border:1px solid #252b38;border-radius:6px;padding:7px 7px;font-size:12px;white-space:nowrap;font-weight:600;background:#1e2330;color:#f0ede8;cursor:pointer;">🖼️ '+esc(t('pop_image'))+'</button>'+
+     '<button onclick="pyKuyu(\''+enc+'\')" style="border:1px solid #00B9C6;border-radius:6px;padding:7px 7px;font-size:12px;white-space:nowrap;font-weight:600;background:#1e2330;color:#f0ede8;cursor:pointer;">📤 '+esc(t('py_btn'))+'</button>'+
      '</div>';
   return h;
 }
@@ -2136,12 +2169,7 @@ var IMG_BUCKET='well-images';
 function _isImg(n){ return /\.(jpe?g|png|webp|gif)$/i.test(n||''); }
 function imgManGet(wid){ return idbGet('imgman').then(function(m){ return (m&&m[String(wid)])||null; }).catch(function(){ return null; }); }
 function imgManSet(wid, names){ return idbGet('imgman').then(function(m){ m=m||{}; m[String(wid)]=names; return idbSet('imgman', m); }).catch(function(){}); }
-async function showWellImage(encId){
-  var wid=decodeURIComponent(encId);
-  document.getElementById('imgTitle').textContent=t('img_title')+' — '+wid;
-  var body=document.getElementById('imgBody');
-  body.innerHTML='<div class="muted" style="padding:24px 10px;">'+esc(t('img_loading'))+'</div>';
-  document.getElementById('imgOverlay').style.display='flex';
+async function wellImgNames(wid){                         // görsel adları; null = liste alınamadı
   var names=null;
   if(navigator.onLine){                                   // çevrimiçi: listele + manifesti idb'ye yaz
     try{ var res=await sb.storage.from(IMG_BUCKET).list(String(wid), {limit:100, sortBy:{column:'name',order:'asc'}});
@@ -2149,6 +2177,15 @@ async function showWellImage(encId){
     }catch(e){}
   }
   if(names==null){ names=await imgManGet(wid); }          // çevrimdışı/liste başarısız → kayıtlı manifest
+  return names;
+}
+async function showWellImage(encId){
+  var wid=decodeURIComponent(encId);
+  document.getElementById('imgTitle').textContent=t('img_title')+' — '+wid;
+  var body=document.getElementById('imgBody');
+  body.innerHTML='<div class="muted" style="padding:24px 10px;">'+esc(t('img_loading'))+'</div>';
+  document.getElementById('imgOverlay').style.display='flex';
+  var names=await wellImgNames(wid);
   if(names==null){ body.innerHTML='<div class="muted" style="padding:24px 10px;">'+esc(navigator.onLine?t('img_fetch_fail'):t('img_offline_none'))+'</div>'; return; }
   if(!names.length){ body.innerHTML='<div class="muted" style="padding:28px 10px;">'+esc(t('img_none'))+'</div>'; return; }
   body.innerHTML=names.map(function(n){
@@ -2219,7 +2256,7 @@ function rpRenderList(){
 }
 function rpNavOpen(i){ navTo(function(){ rpOpen(i); }); }
 function rpOpen(i){
-  RP_ACIK=((RP||[])[i]||{}).id;
+  RP_ACIK=((RP||[])[i]||{}).id; document.getElementById('rpPdf').innerHTML=(RP||[])[i]?pdfBtn('rpPDF',''):'';
   showTab('report'); var r=(RP||[])[i];
   var box=document.getElementById('rpDetail');
   if(!r){ box.innerHTML='<div class="rp-none">'+t('rp_not_found')+'</div>'; rpView('detail'); return; }
@@ -2372,7 +2409,7 @@ function rpPie(keys,vals,sum,hole){
     leg+='<div><span class="dot" style="background:'+rpCol(i)+'"></span><span class="nm">'+esc(String(k))+'</span><b>'+rpN(vals[i])
       +' <small style="color:#7a8099">%'+(sum?Math.round(vals[i]/sum*1000)/10:0)+'</small></b></div>';
   });
-  return '<div class="rp-pie"><div class="disc'+(hole?' hole':'')+'" style="background:conic-gradient('+(stops.join(',')||'#252b38 0deg 360deg')+')"></div>'
+  return '<div class="rp-pie"><div class="disc'+(hole?' hole':'')+'" data-v="'+vals.join(',')+'" style="background:conic-gradient('+(stops.join(',')||'#252b38 0deg 360deg')+')"></div>'
     +'<div class="rp-leg">'+leg+'</div></div>';
 }
 function rpLine(series,cats){
@@ -2620,71 +2657,208 @@ function vkInspHTML(it, first){
   h+='</div></div>';
   return h;
 }
-function vkDetailHTML(f, pdf){
+function vkDetailHTML(f, pdf, ek){         // ek: kuyu PDF'i → {kunye, son} HTML; f._yok: vakıf formu alınamadı
   var enc=encodeURIComponent(f.well_id);
   var hasc=(f.lat!=null&&f.lat!==''&&f.lon!=null&&f.lon!=='');
   var coord=hasc?(Number(f.lat).toFixed(6)+', '+Number(f.lon).toFixed(6)):'';
   var h = pdf ? '' : ('<div class="vk-actions" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">'+
     '<button class="vk-btn" onclick="history.back()">'+esc(t('back_list'))+'</button>'+
-    '<button class="vk-imgbtn" title="'+esc(t('pdf_download'))+'" aria-label="'+esc(t('pdf_download'))+'" onclick="vkExportPDF(\''+enc+'\',false)" style="display:inline-flex;align-items:center;justify-content:center;padding:7px 9px;"><svg viewBox="0 0 24 24" width="18" height="18" style="flex:0 0 auto;"><path d="M6 2h8l4 4v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#e23b3b"/><path d="M14 2l4 4h-4z" fill="#a62828"/><text x="11" y="17" text-anchor="middle" font-size="6" font-weight="700" fill="#fff" font-family="Arial,sans-serif">PDF</text></svg></button>'+
-    '<button class="vk-imgbtn" title="'+esc(t('wa_share'))+'" aria-label="'+esc(t('wa_share'))+'" onclick="vkExportPDF(\''+enc+'\',true)" style="display:inline-flex;align-items:center;justify-content:center;padding:7px 9px;"><svg viewBox="0 0 24 24" width="18" height="18" style="flex:0 0 auto;" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347M12.05 21.785h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.885-9.885 9.885M20.52 3.449C18.24 1.245 15.24 0 12.045 0 5.463 0 .104 5.359.101 11.892c0 2.096.549 4.142 1.595 5.945L0 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.582 0 11.943-5.359 11.945-11.893a11.821 11.821 0 0 0-3.418-8.45z"/></svg></button>'+
+    pdfBtn('vkExportPDF',"'"+enc+"'")+
     '</div>');
   h+='<div class="vk-hero"><div class="nm">'+vkVal(f.name)+'</div><div class="chips">'+
     '<span class="ch">🆔 '+esc(t('k_wellid'))+': '+vkVal(f.well_id)+'</span>'+
     '<span class="ch">🧭 '+esc(t('k_coord'))+': '+esc(coord)+'</span>'+
     '<span class="ch">🏛️ '+esc(t('k_portalid'))+': '+vkVal(f.portal_id)+'</span>'+
-    vkHeroStatus(f)+'</div></div>';
+    (f._yok?'':vkHeroStatus(f))+'</div></div>';
   h+='<div class="vk-card">';
   h+='<div class="vk-s"><h3>'+esc(t('vk_kunye'))+'</h3>'+
      '<div class="vk-g">'+vkF(t('k_country'),f.country)+vkF(t('k_city'),f.sehir)+vkF(t('k_village'),f.mahalle)+'</div>'+
      '<div class="vk-g" style="margin-top:8px;">'+vkF(t('k_pop'),f.inhabitants)+vkF(t('k_house'),f.households)+vkF(t('k_benef'),f.beneficiaries)+'</div>'+
      '<div class="vk-g" style="margin-top:8px;">'+vkF(t('k_welldepth'),f.well_depth,'m')+vkF(t('k_pipedepth'),f.pipe_depth,'m')+vkF(t('k_pumpdepth'),f.pump_depth,'m')+'</div>'+
-     '<div class="vk-g two" style="margin-top:8px;">'+vkF(t('k_responsible'),f.responsible)+vkF(t('k_contact'),f.contact)+'</div>'+
+     '<div class="vk-g two" style="margin-top:8px;">'+vkF(t('k_responsible'),f.responsible)+vkF(t('k_contact'),f.contact)+'</div>'+(ek?ek.kunye:'')+
      '</div>';
   var insp=f.inspections||[];
-  h+='<div class="vk-s"><h3>'+esc(t('vk_inspstatus'))+' — '+insp.length+' '+esc(t('vk_insp_word'))+'</h3>';
-  h+= insp.length ? insp.map(function(it,i){return vkInspHTML(it,i===0);}).join('')
+  if(f._yok) h+='<div class="vk-s"><div class="vk-info">'+esc(t('py_nodetail'))+'</div>';
+  else h+='<div class="vk-s"><h3>'+esc(t('vk_inspstatus'))+' — '+insp.length+' '+esc(t('vk_insp_word'))+'</h3>';
+  if(!f._yok) h+= insp.length ? insp.map(function(it,i){return vkInspHTML(it,i===0);}).join('')
                   : '<div class="vk-info">'+esc(t('vk_no_insp'))+'</div>';
   h+='</div>';
   if(!pdf) h+='<div class="vk-s"><h3>'+esc(t('vk_images'))+'</h3><button class="vk-imgbtn" onclick="showWellImage(\''+enc+'\')">🖼️ '+esc(t('vk_images_btn'))+'</button></div>';
+  if(ek) h+=ek.son;
   h+='</div>';
   return h;
 }
 
-// ── Vakıf Eser PDF (uygulamadaki kart görünümünün AYNISI → html2canvas → jsPDF) + WhatsApp paylaşım ──
-async function vkExportPDF(enc, share){
-  var f=vkFind(decodeURIComponent(enc)); if(!f) return;
-  if(!window.jspdf || !window.html2canvas){ show('globalMsg','PDF kütüphanesi hazır değil — çevrimiçi bir kez açıp yenileyin.',false); return; }
-  show('globalMsg','PDF hazırlanıyor…',true);
-  var sec=document.getElementById('secVakif');
-  var holder=document.createElement('div');   // gerçek kart (butonsuz), #secVakif içinde → vk-* stilleri uygulanır
-  holder.className='vk-print';                 // beyaz kağıt baskısı için açık tema kaplaması
-  holder.style.cssText='position:fixed;left:-99999px;top:0;width:860px;background:#ffffff;padding:18px;box-sizing:border-box;z-index:-1;';
-  holder.innerHTML=vkDetailHTML(f, true);
-  sec.appendChild(holder);
+// ══ PDF İNDİR / WHATSAPP İLE PAYLAŞ — rapor, yanıt, Vakıf Eser ve kuyu için ortak ══
+// HTML → ekran dışı beyaz kâğıt → sayfa sayfa html2canvas → jsPDF (tek dev tuval telefonda sığmaz).
+function pdfBtn(fn,arg){                      // iki simge düğmesi: PDF + WhatsApp → fn(arg, paylas)
+  return [['pdf_download','icoPdf',false],['wa_share','icoWa',true]].map(function(x){
+    return '<button type="button" class="pdfb" title="'+esc(t(x[0]))+'" aria-label="'+esc(t(x[0]))+'" onclick="'+fn+'('+(arg===''?'':arg+',')+x[2]+')"><svg><use href="#'+x[1]+'"/></svg></button>'; }).join('');
+}
+function pyAc(baslik,html,btn){ msAc(baslik,html); document.getElementById('msOverlay').className='ms-ov py'+(btn==='ad_cancel'?' vz':''); document.getElementById('msTitle').textContent=t(baslik); document.getElementById('msBtn').textContent=t(btn); }
+function pdfAd(){ return [].slice.call(arguments).filter(Boolean).map(function(x){
+  return String(x).replace(/ı/g,'i').normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9.-]+/g,'-').replace(/^-+|-+$/g,''); }).filter(Boolean).join('_').slice(0,90)+'.pdf'; }
+// Süre sınırı: zayıf bağlantıda PDF sonsuza dek beklemesin
+function sureli(p,ms){ return Promise.race([p,new Promise(function(_,red){ setTimeout(function(){ red(new Error('timeout')); },ms); })]); }
+
+var PDF_ATOM='.vk-hero,.vk-f,.vkt tr,.vk-memo,.vk-info,.pdf-img,.rp-hero,.rp-kpi,.rpt tr,.dd-p,.dd-row,.dd-pk,.rp-pie .disc,.rp-leg>div,.rp-svg,.rp-hb>span,.rp-meta,.rp-legrow,.dd-sum';
+var PDF_BASLIK='.vk-s h3,.sub-h,.ibar,.rp-card h4,.dd-c .cn', PDF_BLOK='.vk-insp,.rp-card,.dd-c';
+function pdfKutular(kagit){                   // sayfa sınırında bölünmeyecek parçaların yerleri
+  var ust=kagit.getBoundingClientRect().top, out=[];
+  [[PDF_ATOM,0,1],[PDF_BASLIK,60,1],[PDF_BLOK,0,.6]].forEach(function(g){
+    kagit.querySelectorAll(g[0]).forEach(function(e){ var r=e.getBoundingClientRect(); out.push({u:r.top-ust,a:r.bottom-ust+g[1],o:g[2]}); }); });
+  return out;
+}
+function pdfKes(kutu,boy,H){                  // [baş, son] sayfa dilimleri
+  var out=[], s=0;
+  while(H-s>boy){
+    var k=s+boy, oynadi=true;
+    while(oynadi){ oynadi=false; kutu.forEach(function(r){ if(r.u<k-1&&r.a>k+1&&r.u>s+boy*.3&&r.a-r.u<=boy*r.o){ k=r.u; oynadi=true; } }); }
+    out.push([s,k]); s=k;
+  }
+  if(H-s>20||!out.length) out.push([s,H]);
+  return out;
+}
+function pdfKagit(bolum,html){                // bolum: stilleri kullanılan ekran (secVakif / secReport)
+  var d=document.createElement('div'); d.id=bolum; d.setAttribute('aria-hidden','true');   // geçici; getElementById ilk (gerçek) bölümü verir
+  d.innerHTML='<div class="pdf-kagit vk-print" style="width:860px">'+html+'</div>';
+  document.body.appendChild(d); return d;
+}
+function pdfGenislet(kagit){                  // geniş tablo kesilmesin: kâğıt genişler, PDF'te küçülür
+  var fazla=0; kagit.querySelectorAll('.rp-tw').forEach(function(x){ fazla=Math.max(fazla,x.scrollWidth-x.clientWidth); });
+  if(fazla>0) kagit.style.width=Math.min(2400,860+fazla+4)+'px';
+}
+async function pdfYap(bolum,html,surer){
+  var kap=pdfKagit(bolum,html), kagit=kap.firstChild;
   try{
-    var canvas=await html2canvas(holder,{scale:2,backgroundColor:'#ffffff',useCORS:true,windowWidth:900});
-    sec.removeChild(holder);
-    var jsPDF=window.jspdf.jsPDF, pdf=new jsPDF('p','mm','a4');
-    var pw=210, ph=297, iw=pw, ih=canvas.height*pw/canvas.width;
-    var img=canvas.toDataURL('image/jpeg',0.92);
-    pdf.addImage(img,'JPEG',0,0,iw,ih);
-    var left=ih-ph;
-    while(left>0){ pdf.addPage(); pdf.addImage(img,'JPEG',0,-(ih-left),iw,ih); left-=ph; }
-    var fname='VakifEser_'+String(f.well_id||'kuyu').replace(/[^A-Za-z0-9._-]+/g,'_')+'.pdf';
-    var blob=pdf.output('blob');
-    if(share && navigator.canShare){
-      var file=new File([blob],fname,{type:'application/pdf'});
-      if(navigator.canShare({files:[file]})){
-        try{ await navigator.share({files:[file],title:fname}); show('globalMsg','Paylaşım penceresi açıldı.',true); return; }
-        catch(e){ if(String(e).indexOf('AbortError')>=0){ show('globalMsg','Paylaşım iptal edildi.',true); return; } }
-      }
+    await Promise.all([].map.call(kagit.querySelectorAll('img'),function(i){ return i.decode().catch(function(){}); }));
+    pdfGenislet(kagit);
+    var W=kagit.offsetWidth, mm=W/210, dilim=pdfKes(pdfKutular(kagit),Math.floor(277*mm),kagit.offsetHeight), pdf=new window.jspdf.jsPDF('p','mm','a4');
+    for(var i=0;i<dilim.length;i++){
+      if(!surer()) return null;
+      var c=await html2canvas(kagit,{scale:1720/W,backgroundColor:'#ffffff',logging:false,y:dilim[i][0],height:dilim[i][1]-dilim[i][0],
+        ignoreElements:function(e){ return !(e.contains(kagit)||kagit.contains(e)||e.tagName==='STYLE'||e.tagName==='LINK'||e.querySelector('style')); }});
+      if(i) pdf.addPage();
+      pdf.addImage(c.toDataURL('image/jpeg',.88),'JPEG',0,8,210,c.height*210/c.width);
+      pdf.setFontSize(8); pdf.setTextColor(110); pdf.text((i+1)+' / '+dilim.length,200,292,{align:'right'});
+      c.width=c.height=0;                     // telefonda belleği hemen bırak
     }
-    var url=URL.createObjectURL(blob), a=document.createElement('a');
-    a.href=url; a.download=fname; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(url); },5000);
-    show('globalMsg', share?'Bu cihaz doküman paylaşımını desteklemiyor — PDF indirildi, WhatsApp\'tan ekleyin.':'PDF indirildi.',true);
-  }catch(e){ try{ sec.removeChild(holder); }catch(_){ } show('globalMsg','PDF oluşturulamadı: '+e,false); }
+    return pdf.output('blob');
+  } finally { kap.remove(); }
+}
+function pdfIndir(blob,ad){
+  var url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=url; a.download=ad; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); },60000);
+}
+async function pdfPaylas(blob,ad){
+  var f=new File([blob],ad,{type:'application/pdf'});
+  if(!navigator.canShare||!navigator.canShare({files:[f]})){ pdfIndir(blob,ad); pyAc('py_done','<p>'+esc(t('py_noshare'))+'</p><p><strong>'+esc(ad)+'</strong></p>','ms_ok'); return; }
+  try{ await navigator.share({files:[f],title:ad}); msKapat(); }
+  catch(e){
+    if(e&&e.name==='AbortError'){ msKapat(); return; }
+    // Hazırlık uzun sürünce tarayıcı yeni bir dokunuş ister
+    pyAc('py_ready','<p>'+esc(t('py_tap'))+'</p><button class="btn ghost pdfs" id="pyWa"><svg><use href="#icoWa"/></svg>'+esc(t('py_wa'))+'</button><button class="btn ghost pdfs" id="pyDl"><svg><use href="#icoPdf"/></svg>'+esc(t('py_dl'))+'</button>','ad_cancel');
+    document.getElementById('pyWa').onclick=function(){ pdfPaylas(blob,ad); };
+    document.getElementById('pyDl').onclick=function(){ pdfBitti(blob,ad); };
+  }
+}
+function pdfBitti(blob,ad){ pdfIndir(blob,ad); pyAc('py_done','<p><strong>'+esc(ad)+'</strong></p>','ms_ok'); }
+// uret() → {bolum, html, ad}; "Vazgeç" hazırlığı durdurur
+async function pdfCalis(uret,paylas){
+  if(!window.jspdf||!window.html2canvas){ pyAc('py_fail','<p>'+esc(t('py_nolib'))+'</p>','ms_ok'); return; }
+  pyAc('py_wait','<p id="pyBekle" class="muted">…</p>','ad_cancel');
+  var im=document.getElementById('pyBekle'), surer=function(){ return im.isConnected&&document.getElementById('msOverlay').style.display!=='none'; };
+  try{
+    var x=await uret(); if(!x||!surer()) return;
+    var blob=await pdfYap(x.bolum,x.html,surer); if(!blob||!surer()) return;
+    if(paylas) await pdfPaylas(blob,x.ad); else pdfBitti(blob,x.ad);
+  }catch(e){ pyAc('py_fail','<p>'+esc(String((e&&e.message)||e))+'</p>','ms_ok'); }
+}
+
+// ── Vakıf Eser kartı ──
+function vkExportPDF(enc,paylas){
+  var f=vkFind(decodeURIComponent(enc)); if(!f) return;
+  pdfCalis(async function(){ return {bolum:'secVakif',html:vkDetailHTML(f,true),ad:pdfAd('VakifEser',f.well_id)}; },paylas);
+}
+// ── Rapor: ekranda açık olan hâli (Denetim Durum Raporu'nda seçili yıl) ──
+function rpPasta(d){                          // html2canvas conic-gradient çizemez → pasta resim olur
+  var v=d.getAttribute('data-v').split(',').map(Number), top=v.reduce(function(a,b){ return a+b; },0), c=document.createElement('canvas'), g=c.getContext('2d'), a=-Math.PI/2;
+  c.width=c.height=300;
+  v.forEach(function(n,i){ var b=a+(top?n/top*2*Math.PI:0); g.beginPath(); g.moveTo(150,150); g.arc(150,150,149,a,b); g.fillStyle=rpCol(i); g.fill(); a=b; });
+  if(d.classList.contains('hole')){ g.beginPath(); g.arc(150,150,66,0,7); g.fillStyle='#fff'; g.fill(); }
+  var im=document.createElement('img'); im.src=c.toDataURL(); im.className='disc'; im.style.cssText='width:150px;height:150px;'; d.replaceWith(im);
+}
+function rpPDF(paylas){
+  var r=(RP||[]).filter(function(x){ return x.id===RP_ACIK; })[0]; if(!r) return;
+  pdfCalis(async function(){
+    var d=document.getElementById('rpDetail').cloneNode(true);
+    d.querySelectorAll('[id]').forEach(function(e){ e.removeAttribute('id'); });
+    d.querySelectorAll('.dd-fill>div[data-w]').forEach(function(e){ e.style.width=e.getAttribute('data-w')+'%'; });
+    d.querySelectorAll('.disc[data-v]').forEach(rpPasta);
+    return {bolum:'secReport',html:d.innerHTML,ad:pdfAd(t('py_rep'),r.title,rpTpl(r)?String(DD_KEY||'').replace(/-Y$/,''):'',todayStr())};
+  },paylas);
+}
+// ── Yanıt: formun bütün soruları ve cevapları ──
+function respPdfHTML(r){
+  var d=r.data||{}, tablo='', alan='', uzun='';
+  OTTER_FORM.fields.forEach(function(f){
+    var v=d[f.id];
+    if(f.type==='datatable'){ tablo+=vkRatingTable(v); return; }
+    if(f.type==='textarea'){ uzun+='<div style="margin-top:8px;">'+vkF(flabel(f),v||'—')+'</div>'; return; }
+    alan+=vkF(flabel(f), f.type==='date'?(ddFmt(v)||v):(Array.isArray(v)?v:[v]).map(fopt).filter(Boolean).join(', ')||'—');
+  });
+  return '<div class="vk-hero"><div class="nm">'+esc(firstVal(d,['fp14wy7iq'])||OTTER_FORM.title)+'</div><div class="chips"><span class="ch">'+esc(t('k_wellid'))+': '+esc(firstVal(d,['fnv07eqsz'])||t('id_none'))+'</span>'
+    +(r.owner_username?'<span class="ch">'+esc(t('who_sent'))+': '+esc(r.owner_username)+'</span>':'')+'<span class="ch st">'+statusPill(r).replace(/<[^>]+>/g,'')+'</span></div></div>'
+    +'<div class="vk-card"><div class="vk-s"><div class="vk-g two">'+alan+'</div>'+tablo+uzun+'</div></div>';
+}
+function respPDF(id,paylas){
+  var r=RESP.filter(function(x){ return x.id===id; })[0]; if(!r) return;
+  pdfCalis(async function(){ return {bolum:'secVakif',html:respPdfHTML(r),ad:pdfAd(t('py_resp'),firstVal(r.data,['fnv07eqsz']),firstVal(r.data,['fa8xyao3d'])||(r.created_at||'').slice(0,10))}; },paylas);
+}
+// ── GPS → Paylaş: kuyunun künyesi + tüm denetimleri + tüm görselleri ──
+function pyKuyu(enc){
+  var wid=decodeURIComponent(enc);
+  pyAc('py_title','<p><strong>'+esc(wid)+'</strong></p><button class="btn ghost pdfs" id="pyWa"><svg><use href="#icoWa"/></svg>'+esc(t('py_wa'))+'</button><button class="btn ghost pdfs" id="pyDl"><svg><use href="#icoPdf"/></svg>'+esc(t('py_dl'))+'</button>','ad_cancel');
+  document.getElementById('pyWa').onclick=function(){ kuyuPDF(wid,true); };
+  document.getElementById('pyDl').onclick=function(){ kuyuPDF(wid,false); };
+}
+async function kuyuFormu(wid){                // Vakıf Eser kaydı; o ekrana yetkisi olmayan hesapta okunmaz
+  if(!modAllowed('vakif')) return null;
+  if(navigator.onLine){ try{ var r=await sureli(sb.from('vakif_forms').select('*').eq('well_id',wid).limit(1),12000); if(!r.error&&r.data&&r.data[0]) return r.data[0]; }catch(e){} }
+  var f=vkFind(wid); if(f) return f;
+  var c=await idbGet('vakif_forms');          // telefondaki kayıtlı kopya (tam listeyi indirme)
+  return ((c&&c.forms)||[]).filter(function(x){ return String(x.well_id)===wid; })[0]||null;
+}
+async function gorselVeri(url){               // görsel → en çok 1000 px JPEG (data URL); alınamazsa ''
+  try{
+    var r=await sureli(fetch(url,{mode:'cors',credentials:'omit'}),20000); if(!r.ok) return '';
+    var u=URL.createObjectURL(await sureli(r.blob(),20000)), im=new Image(); im.src=u; await im.decode();
+    var k=Math.min(1,1000/Math.max(im.naturalWidth,im.naturalHeight)), c=document.createElement('canvas');
+    c.width=Math.round(im.naturalWidth*k); c.height=Math.round(im.naturalHeight*k);
+    var g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u);
+    return c.toDataURL('image/jpeg',.82);
+  }catch(e){ return ''; }
+}
+async function kuyuGorselHTML(wid){
+  var not=function(s){ return '<div class="vk-info">'+esc(s)+'</div>'; }, ad=null, h='';
+  try{ ad=await sureli(wellImgNames(wid),12000); }catch(e){ ad=await imgManGet(wid); }
+  if(!ad) h=not(t('py_imglist')); else if(!ad.length) h=not(t('img_none'));
+  else {
+    var v=await Promise.all(ad.map(function(n){ return gorselVeri(sb.storage.from(IMG_BUCKET).getPublicUrl(wid+'/'+n).data.publicUrl); })), var_=v.filter(Boolean);
+    h='<div class="pdf-imgs">'+var_.map(function(u){ return '<img class="pdf-img" src="'+u+'"/>'; }).join('')+'</div>'+(var_.length<v.length?not(tf('py_imgfail',{n:v.length-var_.length})):'');
+  }
+  return '<div class="vk-s"><h3>'+esc(t('vk_images'))+'</h3>'+h+'</div>';
+}
+function kuyuPDF(wid,paylas){
+  var w=WELLS.filter(function(x){ return String(x[2])===wid; })[0]; if(!w) return;
+  pdfCalis(async function(){
+    var iki=await Promise.all([kuyuFormu(wid),kuyuGorselHTML(wid)]), f=Object.assign({},iki[0]||{_yok:true});
+    // Haritadaki bilgi, formda boş kalan alanı tamamlar
+    [['well_id',w[2]],['lat',w[0]],['lon',w[1]],['name',w[3]],['country',w[4]],['responsible',w[7]],['contact',w[8]]].forEach(function(x){ if(f[x[0]]==null||f[x[0]]==='') f[x[0]]=x[1]; });
+    var kunye='<div class="vk-g" style="margin-top:8px;">'+vkF(t('py_year'),w[5])+vkF(t('i_partner'),w[6])+vkF(t('pop_last_insp'),ddFmt(w[9])||w[9])+'</div>';
+    return {bolum:'secVakif',html:vkDetailHTML(f,true,{kunye:kunye,son:iki[1]}),ad:pdfAd(t('py_well'),wid,w[3])};
+  },paylas);
 }
 // ── Yerel denetim işareti (MOR): saha kullanıcısı form doldurunca kuyu ANINDA mor;
 // sistem onaylayınca (w[9]=last_inspection gelince) turuncuya döner. idb'de kalıcı (çevrimdışı). ──
