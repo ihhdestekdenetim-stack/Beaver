@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="icon-192.png?v=2"/>
 <link rel="icon" href="icon-192.png?v=2"/>
 <link rel="stylesheet" href="leaflet.css?v=4"/>
+<link rel="stylesheet" href="harita-cetvel.css?v=1"/>
 <link rel="stylesheet" href="MarkerCluster.css?v=4"/>
 <link rel="stylesheet" href="MarkerCluster.Default.css?v=4"/>
 <style>
@@ -164,6 +165,15 @@ table.dt input[type=checkbox]{width:18px;height:18px;}
 .country-label::before{display:none;}
 .cgrp{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;background:rgba(0,185,198,.92);border:2px solid #00B9C6;color:#06232a;font:700 15px/1 sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.45);cursor:pointer;text-align:center;}
 .cgrp b{font-size:9px;font-weight:600;margin-top:2px;max-width:92%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+/* Cetvel kontrolü (harita-cetvel.css ile) */
+.cet-kontrol{display:flex;flex-direction:column;align-items:flex-end;gap:8px;}
+.cet-kontrol .cet-panel{position:static;flex-wrap:wrap;white-space:normal;gap:6px 10px;width:min(340px,calc(100vw - 48px));padding:9px 12px;}
+.cet-kontrol .cet-panel #cetDetay{flex-basis:100%;font-size:12px;}
+.cet-dugme{width:36px;height:36px;border-radius:9px;background:var(--card2);border:1px solid var(--border);color:var(--text2);font-size:16px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45);}
+.cet-dugme.on{border-color:var(--accent);color:var(--accent);}
+.cet-pbtn{background:var(--card3);color:var(--text2);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:12.5px;font-weight:600;font-family:inherit;}
+.cet-kontrol .hk-kutu{grid-template-columns:52px minmax(0,1fr) 74px;}
+.cet-kontrol .hk-deg{font-size:11.5px;}
 </style>
 </head>
 <body>
@@ -657,6 +667,7 @@ table.dt input[type=checkbox]{width:18px;height:18px;}
 <script src="supabase.min.js?v=4"></script>
 <script src="leaflet.js?v=4"></script>
 <script src="markercluster.js?v=4"></script>
+<script src="harita-cetvel.js?v=1"></script>
 <script src="config.js?v=4"></script>
 <script src="form-schema.js?v=4"></script>
 <script src="jspdf.umd.min.js?v=1"></script>
@@ -2059,6 +2070,7 @@ async function initMapTab(){
       {'🏷 İlçe / Semt Etiketleri':labelsGoogle},
       {position:'topright', collapsed:true}).addTo(MAP);
     WCLUSTER=L.layerGroup(); MAP.addLayer(WCLUSTER);   // KÜMELEME YOK — her konum ayrı
+    cetvelKontrol();        // 📏 iki nokta arası mesafe (harita-cetvel.js)
     loadCountryBorders();   // ülke sınırları + adları
     var info=document.getElementById('wellsInfo'); info.textContent=t('dl_wells_loading');
     await loadInspLocal();   // yerel mor işaretleri (çevrimdışı) yükle
@@ -2067,6 +2079,30 @@ async function initMapTab(){
   }
   setTimeout(function(){ if(MAP) MAP.invalidateSize(); },150);
   if(veriGirer()&&_watchId==null&&!document.getElementById('secMap').classList.contains('hide')) startGPS(true);   // en yakın 3 kuyu kendiliğinden gelsin
+}
+// Cetvel (📏) — OTTER'daki harita-cetvel.js'in kopyası; metinler seçili dilde
+var CETVEL_DIL={
+  tr:{baslik:'Cetvel',mesafe:'Mesafe',temizle:'Temizle',kapat:'Kapat',a:'A noktasına dokunun',b:'B noktasına dokunun'},
+  en:{baslik:'Ruler',mesafe:'Distance',temizle:'Clear',kapat:'Close',a:'Tap point A',b:'Tap point B',yon:'bearing',bNokta:'Point B',
+      ondalik:'Decimal',dms:'DMS',kopyala:'Copy',kopyalandi:'Copied ✓',yonler:['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW']},
+  fr:{baslik:'Règle',mesafe:'Distance',temizle:'Effacer',kapat:'Fermer',a:'Touchez le point A',b:'Touchez le point B',yon:'cap',bNokta:'Point B',
+      ondalik:'Décimal',dms:'DMS',kopyala:'Copier',kopyalandi:'Copié ✓',yonler:['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO']}
+};
+function cetvelKontrol(){
+  var m=CETVEL_DIL[LANG]||CETVEL_DIL.tr; window.CETVEL_METIN=m;
+  var K=L.Control.extend({options:{position:'topright'},onAdd:function(){
+    var d=L.DomUtil.create('div','leaflet-control cet-kontrol');
+    d.innerHTML='<button type="button" class="cet-dugme" id="cetBtn" onclick="cetvelAcKapat()" title="'+esc(m.baslik)+'">📏</button>'
+      +'<div class="cet-panel" id="cetPanel"><span class="cet-ad">📏 '+esc(m.baslik)+'</span>'
+      +'<span><span class="cet-k">'+esc(m.mesafe)+'</span><span id="cetMesafe">—</span></span>'
+      +'<span id="cetDetay">'+esc(m.a)+'</span>'
+      +'<button type="button" class="cet-pbtn" onclick="cetvelTemizle()">'+esc(m.temizle)+'</button>'
+      +'<button type="button" class="cet-pbtn" onclick="cetvelKapat()">'+esc(m.kapat)+'</button>'
+      +'<div id="cetKonum"></div></div>';
+    L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
+    return d;
+  }});
+  new K().addTo(MAP);
 }
 function nearMesaj(k){ document.getElementById('nearList').innerHTML=hmSec('near_title')+'<div class="muted">'+esc(t(k))+'</div>'; }
 function mapGpsDur(){                        // haritadan çıkınca GPS'i durdur; eski konumla teyit yapılmasın
